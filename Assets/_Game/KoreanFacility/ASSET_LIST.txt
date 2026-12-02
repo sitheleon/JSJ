@@ -1,0 +1,33 @@
+mechanical_room | 0.72 x 0.28 m | 급수기계실 | B2 · MECHANICAL ROOM | 청솔마을 2단지  |  시설관리구역
+staff_only | 0.5 x 0.35 m | 관계자 외 출입금지 | 시설관리 담당자 외 출입을 제한합니다 | 출입 전 관리사무소 확인  ·  내선 201
+electric | 0.34 x 0.43 m | 감전위험 | 분전반 · 전기설비 | 젖은 손으로 만지지 마십시오
+flood | 0.4 x 0.48 m | 침수주의 | 바닥이 젖어 있습니다 | 이동 시 발밑을 확인하십시오
+lockout | 0.14 x 0.22 m | 작업중 | 밸브 조작금지 | 시설관리실 확인 후 조작 / 담당 : 김 주임  /  내선 201
+daily_check | 0.21 x 0.297 m | 급수설비 일일점검표 | 2026년 11월  /  지하 2층 | 
+shift_note | 0.21 x 0.297 m | 야간근무자 전달사항 | 청솔마을 2단지 관리사무소 | 
+extinguisher | 0.19 x 0.45 m | 소화기 | FIRE EXTINGUISHER | 물건을 쌓아두지 마십시오
+drain_hose | 0.28 x 0.13 m | 배수호스 | 사용 후 밸브를 잠가 주세요 | 청솔마을 2단지 시설관리실
+waste | 0.32 x 0.23 m | 폐기물 임시보관 | 시설관리실 수거 예정 | 일반 쓰레기 투기금지
+cleaning_water | 0.13 x 0.16 m | 청소용수 | 마시지 마십시오 | 용도 외 사용금지
+wet_floor | 0.245 x 0.36 m | 미끄럼주의 | CAUTION · WET FLOOR | 바닥이 젖어 있습니다
+tank_hatch | 0.55 x 0.22 m | 저수조 점검구 | 추락주의 · 덮개 임의개방 금지 | 사용 후 덮개 및 잠금상태 확인
+valve_a | 0.25 x 0.17 m | 급수 차단밸브 A | A 계통 · P-01 연결 | 임의 조작금지  /  시설관리실
+contact | 0.38 x 0.27 m | 시설관리 안내 | 누수 · 침수 발견 시 연락 바랍니다 | 관리사무소  내선 201 / 야간 당직자 확인 후 출입하십시오
+mechanical_room: wall mounting raycast Wall_West
+staff_only: wall mounting raycast Wall_West
+notice_board: wall mounting raycast Wall_West
+contact: wall mounting raycast Wall_East
+electric: wall mounting raycast Wall_East
+drain_hose_station: wall mounting raycast Wall_West
+tank_hatch: wall mounting raycast Wall_East
+flood: wall mounting raycast Wall_East
+staff_only: wall mounting raycast Wall_West
+notice_board: wall mounting raycast PortalWall_Left
+electric: wall mounting raycast Wall_East_North
+shift_note: wall mounting raycast Wall_West_South
+waste: wall mounting raycast Wall_South
+contact: wall mounting raycast Wall_North
+flood: wall mounting raycast Wall_South
+electric: wall mounting raycast Wall_West
+staff_only: wall mounting raycast Wall_East
+tank_hatch: wall mounting raycast Wall_West

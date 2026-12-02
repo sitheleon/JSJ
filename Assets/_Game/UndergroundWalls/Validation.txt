@@ -1,0 +1,21 @@
+UW_01_Concrete_1m: 3 renderers, 252 triangles; materials/UV2/normals/collision PASS
+UW_02_Concrete_2m: 3 renderers, 372 triangles; materials/UV2/normals/collision PASS
+UW_03_Concrete_4m: 3 renderers, 732 triangles; materials/UV2/normals/collision PASS
+UW_04_DampRunoff_2m: 4 renderers, 404 triangles; materials/UV2/normals/collision PASS
+UW_05_PaintedGreen_2m: 4 renderers, 460 triangles; materials/UV2/normals/collision PASS
+UW_06_PaintedGreen_4m: 4 renderers, 820 triangles; materials/UV2/normals/collision PASS
+UW_07_FormworkJoints_4m: 3 renderers, 996 triangles; materials/UV2/normals/collision PASS
+UW_08_RepairedCracks_2m: 5 renderers, 206 triangles; materials/UV2/normals/collision PASS
+UW_09_ServicePipes_4m: 7 renderers, 4980 triangles; materials/UV2/normals/collision PASS
+UW_10_CableTray_4m: 6 renderers, 1560 triangles; materials/UV2/normals/collision PASS
+UW_11_VentGrille_2m: 5 renderers, 984 triangles; materials/UV2/normals/collision PASS
+UW_12_Doorway_2m: 4 renderers, 500 triangles; materials/UV2/normals/collision PASS
+UW_13_DoubleDoorway_4m: 4 renderers, 500 triangles; materials/UV2/normals/collision PASS
+UW_14_Archway_4m: 3 renderers, 456 triangles; materials/UV2/normals/collision PASS
+UW_15_CornerInner_2m: 2 renderers, 132 triangles; materials/UV2/normals/collision PASS
+UW_16_CornerOuter_1m: 2 renderers, 132 triangles; materials/UV2/normals/collision PASS
+UW_17_Pillar_045m: 3 renderers, 220 triangles; materials/UV2/normals/collision PASS
+UW_18_EndCap_030m: 3 renderers, 176 triangles; materials/UV2/normals/collision PASS
+Snapshot differs from initial build: Assets/_Game/Scenes\Level_Reservoir_Final.unity. Current source files were preserved; initial snapshot was not replaced.
+All original scene/material files unchanged during final preview refinement (SHA256 PASS).
+Preview isolation PASS; gallery floor at y=0; arch intrados normals PASS.

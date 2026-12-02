@@ -1,0 +1,1 @@
+Applied Assets/_Game/Audio/new/Gun Reload Sound Effect-(HD).wav; length=0.670 s; channels=2; normal/empty reload: one recording each; eventVolume=1; retained other events=2; backup=C:\Users\pxvne\JSJ\Backups\ReloadReplacement\20261124_201757

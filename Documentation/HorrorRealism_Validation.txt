@@ -1,0 +1,79 @@
+HORROR REALISM PASS — UNITY EDITOR VALIDATION
+Scene: Assets/_Game/Scenes/Level_Reservoir_Final.unity
+Engine: Unity 6000.6.2f1; URP 17.6; existing PC render pipeline with HDR.
+Direction: grounded abandoned Korean underground water facility; cool damp masonry, warm practical lights,
+rare building noises, localized visibility and restrained chest-camera motion.
+
+APPLIED
+- Rebalanced 54 facility/practical lights. Reduced broad fill, gave practical fixtures shadows, and reduced collectible light spill.
+- Added Assets/_Game/HorrorRealism/HorrorRealismVolume.asset at priority 30.
+  Exposure +0.12, contrast 11, saturation -14, ACES, bloom 0.18, film grain 0.12,
+  chromatic aberration 0.025, lens distortion 0.085, vignette 0.24.
+- Copied and tempered the stress profile separately; existing menu and old profile assets were not edited.
+- Fog density 0.105 -> 0.043 (ExponentialSquared); camera far plane 70 m, FOV 82.
+- Smaller gait/roll and a restrained, capped flashlight trail. Flashlight intensity 3.6, range 20 m,
+  beam 62 degrees and hotspot 27 degrees, with lower shadow bias.
+- Four newly synthesized environment clips: metal settling, pipe pressure, relay contact, single droplet.
+- Six authored spatial beats on the entry, reservoir, control-room, west/east wings and escape-corridor route.
+  Each beat plays once per play session. A minimum 7-second gap prevents stacking.
+  The corridor relay beat gives one 1.45-second power dip, rather than sustained flashing.
+- SpatialAudioOcclusion is wired to 123 world sources, including residents and ambience.
+  It raycasts only while its source is playing and smooths the low-pass filter;
+  it leaves the game's existing volume settings in charge.
+- Nearby residents subtly raise breathing/heartbeat through PlayerFoley. Enemy AI and damage values are unchanged.
+- Three capped ambient dust systems, at most 40 particles each.
+- Pickup bobbing/spinning removed and glow reduced, while the existing collection/interaction logic remains.
+- Fixed the two weapon-smoke velocity modules and their authoring source to use matching curve modes.
+- The user-selected Gun Reload Sound Effect-(HD).wav remains connected to normal and empty reload.
+
+RUNTIME CHECKS
+PASS: 2173 game frames advanced over 13.8 seconds.
+PASS: entrance environmental beat fired once; leaving and revisiting did not repeat it.
+PASS: corridor beat fired once after the configured cooldown.
+PASS: lamp dipped to 0.24 of its normal power and the authored audio source played.
+PASS: 6 playing sound sources were observed with wall obstruction and low-pass damping.
+PASS: no mixed x/y/z particle velocity modes remained.
+PASS: 69 dust particles were alive across the three emitters.
+PASS: proximity unease reached 0.55; selected reload recording retained.
+PASS: post-processing active on the gameplay camera, with overridden grading parameters.
+PASS: structural colliders 464 and resident objects 26 retained; this pass adds no blocking collider
+      and changes no NavMesh asset, mission requirement, weapon damage or movement speed.
+The other four beats were checked for valid source/clip assignments; the live route test exercised entry and corridor.
+Existing player progress was backed up before Play Mode and restored afterward.
+Console after play verification: 0 errors, 0 warnings, compilationFailed=false.
+The Editor was returned to Edit Mode; existing Run In Background setting stayed enabled.
+
+EDITOR VISUAL REVIEW (subjective, 1–5; existing game's art and UI)
+Palette discipline: 4/5 — subdued cool masonry and warm practicals; reduced neon pickup spill.
+Style uniformity: 3/5 — stronger material detail and fewer camera artifacts; existing imported assets remain.
+Lighting depth: 4/5 — localized highlights, shadowed recesses and readable flashlight illumination.
+Silhouette: 3/5 — creature outlines remain legible at corridor distances.
+UI intentionality: 4/5 — existing styled bodycam HUD retained and visible in runtime captures.
+Feedback visibility: 4/5 — recoil/reload presentation and RELOADING HUD observed in the busy capture.
+Before/after frames are in Screenshots/HorrorRealism; runtime frames include the HUD.
+This is an Editor-tested art/audio pass. No new standalone Windows build was produced.
+
+FILES
+Changed: LightFlicker.cs, PlayerFlashlight.cs, PlayerFoley.cs, HorrorEventTrigger.cs
+         under Assets/Reservoir/Runtime/ArtPass; Assets/Reservoir/Editor/WeaponFxPass.cs;
+         the final level scene.
+Added: SpatialAudioOcclusion.cs, BasementDread.cs; Assets/_Game/HorrorRealism assets.
+Authoring/review scripts outside Assets: AgentScripts/HorrorReview.cs,
+         AgentScripts/HorrorRealismPass.cs, AgentScripts/HorrorRuntimeCheck.cs.
+Screenshots outside Assets: Screenshots/HorrorRealism.
+
+RESTORE POINT
+Backups/HorrorRealism/20261124_202654 contains the pre-change scene (including unsaved edits),
+the original changed source files under their relative Assets paths, and the player-save backup.
+To reverse the pass, restore that scene and the backed-up source files, then remove the added
+HorrorRealism asset folder and the two new runtime components through the Unity Project window.
+Do not overwrite more recent unrelated work when restoring an older full scene.
+
+REFERENCES CONSULTED
+unity-cli and unity-pipeline authoring/capture documentation.
+craft-game-floors: scene-lighting.md, camera-rigs.md, game-feel.md, game-audio.md, vfx.md, visual-scorecard.md.
+urp-postprocessing SKILL.md.
+Existing custom first-person/bodycam system retained.
+https://docs.unity.com/en-us/engine/6000.6/manual/post-processing-and-full-screen-effects/urp/volumes-landing-page/volumes
+https://docs.unity.com/en-us/engine/6000.6/script-reference/unityengine/audiolowpassfilter/cutofffrequency
+https://docs.unity.com/en-us/engine/6000.6/script-reference/unityengine/particlesystem/velocityoverlifetimemodule

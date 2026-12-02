@@ -1,0 +1,9 @@
+reload_mag_release: 22050 samples; peak=0.599; RMS 0.0452 -> 0.0652; finite/no clipping/fades PASS
+reload_mag_drop: 26460 samples; peak=0.580; RMS 0.0474 -> 0.0541; finite/no clipping/fades PASS
+reload_mag_insert: 19844 samples; peak=0.773; RMS 0.0585 -> 0.0698; finite/no clipping/fades PASS
+reload_slide_pull: 17640 samples; peak=0.580; RMS 0.0433 -> 0.0529; finite/no clipping/fades PASS
+reload_slide_release: 22050 samples; peak=0.851; RMS 0.0668 -> 0.0763; finite/no clipping/fades PASS
+Five original AudioClip GUIDs preserved; decoded mono samples loaded successfully.
+All scene file hashes unchanged during audio regeneration.
+Existing reload event times and eventVolume=1 retained; only five WAV assets regenerated.
+References: craft-game-floors/references/game-audio.md; Unity 6000.6 AudioClip.GetData and AudioSource.PlayOneShot.

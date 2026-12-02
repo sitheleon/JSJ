@@ -1,0 +1,49 @@
+﻿{
+    "unity":  "6000.6.2f1",
+    "editor":  {
+                   "total":  3,
+                   "passed":  3,
+                   "failed":  0,
+                   "skipped":  0,
+                   "inconclusive":  0
+               },
+    "windowsDevelopment":  {
+                               "createExitCode":  0,
+                               "restoreExitCode":  0,
+                               "createStatus":  "passed",
+                               "restoreChecks":  17,
+                               "restoreStatus":  "passed",
+                               "totalChecks":  45,
+                               "graphics":  "Direct3D11",
+                               "createChecks":  28
+                           },
+    "release":  {
+                    "errors":  0,
+                    "result":  "Succeeded",
+                    "warnings":  511,
+                    "outputPath":  "C:/Users/pxvne/JSJ/Builds/Windows/Reservoir/Reservoir.exe",
+                    "peMachine":  "AMD64 (0x8664)",
+                    "sizeBytes":  153535533,
+                    "boot":  {
+                                 "MainMenuInitialized":  true,
+                                 "StillRunning":  true,
+                                 "DevelopmentHookInactive":  true,
+                                 "RuntimeExceptions":  0
+                             },
+                    "buildTimeMs":  18733
+                },
+    "editorFinal":  {
+                        "consoleWarnings":  66,
+                        "pipelineAccumulatedWarnings":  1934,
+                        "sampledUtc":  "2026-11-08T19:35:50.2689252Z",
+                        "compiling":  false,
+                        "compilationFailed":  false,
+                        "consoleErrors":  0
+                    },
+    "limitations":  [
+                        "No AudioClip assets; actual sound unavailable",
+                        "Full seven-test Editor suite not completed",
+                        "Release complete manual playthrough not performed",
+                        "OS display mode transitions not manually verified"
+                    ]
+}

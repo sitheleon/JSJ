@@ -1,0 +1,65 @@
+{
+  "unity": "6000.6.2f1",
+  "product": "Reservoir",
+  "width": 1920,
+  "height": 1080,
+  "fullscreen": "FullScreenWindow",
+  "activeTarget": "StandaloneWindows64",
+  "scenes": [
+    {
+      "path": "Assets/_Game/Scenes/MainMenu.unity",
+      "missingScripts": 0,
+      "managers": 1,
+      "eventSystems": 1,
+      "uiActionsBound": true,
+      "combatHuds": 0,
+      "enemies": 0,
+      "stableIds": 0,
+      "uniqueIds": 0,
+      "invalidIds": 0,
+      "checkpoints": 0,
+      "playerLayer": -1,
+      "requiredReferences": true,
+      "navMesh": "",
+      "canvases": [
+        {
+          "name": "MainMenuUI",
+          "reference": "(1920.00, 1080.00)",
+          "mode": "ScaleWithScreenSize"
+        }
+      ]
+    },
+    {
+      "path": "Assets/_Game/Scenes/Level_Reservoir_Final.unity",
+      "missingScripts": 0,
+      "managers": 1,
+      "eventSystems": 1,
+      "uiActionsBound": true,
+      "combatHuds": 1,
+      "enemies": 4,
+      "stableIds": 23,
+      "uniqueIds": 23,
+      "invalidIds": 0,
+      "checkpoints": 3,
+      "playerLayer": 2,
+      "requiredReferences": true,
+      "navMesh": "Assets/_Game/Navigation/ReservoirNavMesh.asset",
+      "canvases": [
+        {
+          "name": "GameplayOverlay",
+          "reference": "(1920.00, 1080.00)",
+          "mode": "ScaleWithScreenSize"
+        },
+        {
+          "name": "CombatHUD",
+          "reference": "(1920.00, 1080.00)",
+          "mode": "ScaleWithScreenSize"
+        }
+      ]
+    }
+  ],
+  "audioClips": 0,
+  "restoredEnterPlayModeOptions": true,
+  "activeScene": "Assets/_Game/Scenes/MainMenu.unity",
+  "dirty": false
+}

@@ -1,0 +1,48 @@
+{
+  "status": "completed",
+  "duration": 7.9,
+  "summary": {
+    "total": 5,
+    "passed": 4,
+    "failed": 1,
+    "skipped": 0,
+    "inconclusive": 0
+  },
+  "results": [
+    {
+      "FullName": "Reservoir.Tests.FpsPrototypeTests.MouseLookClampsAndEscapeReleasesInput",
+      "Status": "Passed",
+      "Duration": 0.5435273,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "Reservoir.Tests.FpsPrototypeTests.SceneHasCorrectPlayerAndCamera",
+      "Status": "Passed",
+      "Duration": 0.1544874,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "Reservoir.Tests.FpsPrototypeTests.SpaceJumpsOnlyFromGroundAndLands",
+      "Status": "Passed",
+      "Duration": 1.6461685,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "Reservoir.Tests.FpsPrototypeTests.WallsStepsAndCeilingBlockCorrectly",
+      "Status": "Passed",
+      "Duration": 3.3331785,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "Reservoir.Tests.FpsPrototypeTests.WasdSprintAndDiagonalUseRequestedSpeeds",
+      "Status": "Failed",
+      "Duration": 2.1879816,
+      "Message": "  Measured movement speed.\r\n  Expected: 7.0f +/- 0.25f\r\n  But was:  4.42478466f\r\n",
+      "StackTrace": "at Reservoir.Tests.FpsPrototypeTests+<MeasureMovement>d__13.MoveNext () [0x00127] in C:\\Users\\pxvne\\JSJ\\Assets\\Reservoir\\Tests\\PlayMode\\FpsPrototypeTests.cs:95\r\nat UnityEngine.TestTools.TestEnumerator+<Execute>d__8.MoveNext () [0x0003a] in .\\Library\\PackageCache\\com.unity.test-framework@7a3849e09bd0\\UnityEngine.TestRunner\\NUnitExtensions\\Attributes\\TestEnumerator.cs:52\r\n"
+    }
+  ]
+}

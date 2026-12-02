@@ -1,0 +1,4 @@
+Scene: Assets/_Game/Scenes/Level_Reservoir_Final.unity
+Driver: animated_pistol
+Previous eventVolume: 0.85
+To reverse only this adjustment, set PistolViewModel.eventVolume back to the previous value. The .unity copy preserves the complete editor state before this adjustment.

@@ -1,0 +1,1 @@
+PASS: frames advanced=2173; observed seconds=13.8; entry beat once; corridor beat once; lamp min ratio=0.24; audio played; wall-damped sources=6; mixed particle modes=0; active dust=69; mild threat breathing=0.55; selected reload clip retained.

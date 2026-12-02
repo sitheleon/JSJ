@@ -1,0 +1,48 @@
+{
+  "status": "completed",
+  "duration": 40.26,
+  "summary": {
+    "total": 5,
+    "passed": 5,
+    "failed": 0,
+    "skipped": 0,
+    "inconclusive": 0
+  },
+  "results": [
+    {
+      "FullName": "Reservoir.Tests.ReservoirLevelTests(\"Assets/_Game/Scenes/Level_Reservoir_A...\").ArtPassVisualsParticlesHeadshotDeathAndHorrorEvents",
+      "Status": "Passed",
+      "Duration": 1.8660973,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "Reservoir.Tests.ReservoirLevelTests(\"Assets/_Game/Scenes/Level_Reservoir_A...\").CompleteLevel_RealMovementCombatEInteractionsAndEscape",
+      "Status": "Passed",
+      "Duration": 29.0809281,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "Reservoir.Tests.ReservoirLevelTests(\"Assets/_Game/Scenes/Level_Reservoir_A...\").EnemyPursuesAttacksAndPistolBodyDamageAndReloadWork",
+      "Status": "Passed",
+      "Duration": 5.2744877,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "Reservoir.Tests.ReservoirLevelTests(\"Assets/_Game/Scenes/Level_Reservoir_A...\").OutOfOrderZonesAndEscapeCannotSkipRequiredConditions",
+      "Status": "Passed",
+      "Duration": 1.2689101,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "Reservoir.Tests.ReservoirLevelTests(\"Assets/_Game/Scenes/Level_Reservoir_A...\").WaterRatesMovementAndAllRecoveryPrefabsUseExistingInteractor",
+      "Status": "Passed",
+      "Duration": 2.7172638,
+      "Message": null,
+      "StackTrace": null
+    }
+  ]
+}

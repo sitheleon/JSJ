@@ -1,0 +1,82 @@
+﻿using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Reflection;
+using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.LowLevel;
+using Object=UnityEngine.Object;
+namespace Reservoir {
+[Serializable] public sealed class RuntimeVerificationReport {public string phase,status,error;public string[] checks;public int frame;public string graphics;}
+public sealed class RuntimeVerification:MonoBehaviour {
+ string phase,output;Keyboard keyboard;Mouse mouse;Key[] held=Array.Empty<Key>();Vector2 mouseDelta;bool firePressed,allowCombat=true;readonly List<string> checks=new();
+ readonly List<InputDevice> disabledDevices=new();
+ const BindingFlags Private=BindingFlags.Instance|BindingFlags.NonPublic;
+ [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)] static void Bootstrap(){
+  if(!Debug.isDebugBuild)return;var args=Environment.GetCommandLineArgs();int at=Array.IndexOf(args,"--reservoir-verify");if(at<0||at+3>=args.Length)return;
+  SaveManager.TestDirectory=Path.GetFullPath(args[at+2]);var go=new GameObject("DevelopmentVerification");Object.DontDestroyOnLoad(go);var test=go.AddComponent<RuntimeVerification>();test.phase=args[at+1];test.output=Path.GetFullPath(args[at+3]);Directory.CreateDirectory(test.output);
+ }
+ IEnumerator Start(){
+  Application.runInBackground=true;QualitySettings.vSyncCount=0;Application.targetFrameRate=60;InputSystem.settings.backgroundBehavior=InputSettings.BackgroundBehavior.IgnoreFocus;
+  keyboard=InputSystem.AddDevice<Keyboard>("ReservoirVerificationKeyboard");mouse=InputSystem.AddDevice<Mouse>("ReservoirVerificationMouse");foreach(var device in InputSystem.devices.ToArray())if((device is Keyboard||device is Mouse)&&device!=keyboard&&device!=mouse){InputSystem.DisableDevice(device);disabledDevices.Add(device);}InputSystem.onBeforeUpdate+=Queue;
+  var stack=new Stack<IEnumerator>();stack.Push(Run());Write("running",null);
+  while(stack.Count>0){bool moved=false;object current=null;string error=null;try{moved=stack.Peek().MoveNext();if(moved)current=stack.Peek().Current;}catch(Exception e){error=e.ToString();}
+   if(error!=null){Write("failed",error);Debug.LogError("[RESERVOIR VERIFY] "+error);Cleanup();Application.Quit(10);yield break;}
+   if(!moved){stack.Pop();continue;}if(current is IEnumerator nested){stack.Push(nested);continue;}yield return current;
+  }
+  Check(true,"verification completed");Write("passed",null);Cleanup();Application.Quit(0);
+ }
+ void Queue(){if(InputState.currentUpdateType!=InputUpdateType.Dynamic)return;keyboard.MakeCurrent();mouse.MakeCurrent();InputSystem.QueueStateEvent(keyboard,new KeyboardState(held));var mouseState=new MouseState{delta=mouseDelta};if(firePressed)mouseState=mouseState.WithButton(MouseButton.Left);InputSystem.QueueStateEvent(mouse,mouseState);mouseDelta=Vector2.zero;}
+ void Cleanup(){InputSystem.onBeforeUpdate-=Queue;foreach(var device in disabledDevices)if(device.added)InputSystem.EnableDevice(device);if(keyboard!=null&&keyboard.added)InputSystem.RemoveDevice(keyboard);if(mouse!=null&&mouse.added)InputSystem.RemoveDevice(mouse);}
+ void Write(string status,string error){File.WriteAllText(Path.Combine(output,phase+"-results.json"),JsonUtility.ToJson(new RuntimeVerificationReport{phase=phase,status=status,error=error,checks=checks.ToArray(),frame=Time.frameCount,graphics=SystemInfo.graphicsDeviceType.ToString()},true));}
+ void Check(bool condition,string name){if(!condition)throw new InvalidOperationException(name);checks.Add(name);Write("running",null);Debug.Log("[RESERVOIR VERIFY] "+name);}
+ void Click(UnityEngine.UI.Button button){Canvas.ForceUpdateCanvases();var rect=(RectTransform)button.transform;var position=RectTransformUtility.WorldToScreenPoint(null,rect.TransformPoint(rect.rect.center));var data=new UnityEngine.EventSystems.PointerEventData(UnityEngine.EventSystems.EventSystem.current){position=position,button=UnityEngine.EventSystems.PointerEventData.InputButton.Left};var hits=new List<UnityEngine.EventSystems.RaycastResult>();UnityEngine.EventSystems.EventSystem.current.RaycastAll(data,hits);var first=hits.FirstOrDefault();Check(first.gameObject!=null&&first.gameObject.GetComponentInParent<UnityEngine.UI.Button>()==button,"UI raycast "+button.name+" hit="+(first.gameObject!=null?first.gameObject.name:"none"));UnityEngine.EventSystems.ExecuteEvents.Execute(button.gameObject,data,UnityEngine.EventSystems.ExecuteEvents.pointerClickHandler);}
+ IEnumerator Ready(){float until=Time.realtimeSinceStartup+15;while(GameStateManager.Instance==null||!GameStateManager.Instance.IsReady){if(Time.realtimeSinceStartup>until)throw new TimeoutException("Scene did not initialize");yield return null;}yield return null;yield return null;}
+ IEnumerator Capture(string name){
+ yield return null;var camera=Camera.main;if(camera==null)throw new InvalidOperationException("Capture camera missing");
+ var canvases=Object.FindObjectsByType<Canvas>().Where(c=>c.renderMode==RenderMode.ScreenSpaceOverlay).ToArray();
+ var oldTarget=camera.targetTexture;var oldActive=RenderTexture.active;var rt=new RenderTexture(1280,720,24);Texture2D texture=null;
+ try{foreach(var canvas in canvases){canvas.renderMode=RenderMode.ScreenSpaceCamera;canvas.worldCamera=camera;canvas.planeDistance=camera.nearClipPlane+.001f;}Canvas.ForceUpdateCanvases();camera.targetTexture=rt;camera.Render();RenderTexture.active=rt;texture=new Texture2D(1280,720,TextureFormat.RGB24,false);texture.ReadPixels(new Rect(0,0,1280,720),0,0);texture.Apply();File.WriteAllBytes(Path.Combine(output,phase+"-"+name+".png"),texture.EncodeToPNG());}
+ finally{camera.targetTexture=oldTarget;RenderTexture.active=oldActive;foreach(var canvas in canvases){canvas.renderMode=RenderMode.ScreenSpaceOverlay;canvas.worldCamera=null;}rt.Release();Object.Destroy(rt);if(texture!=null)Object.Destroy(texture);Canvas.ForceUpdateCanvases();}
+ yield return null;
+ }
+ IEnumerator KeyPress(Key key){held=new[]{key};yield return null;yield return null;held=Array.Empty<Key>();yield return null;yield return null;}
+ void Aim(Vector3 point){var p=GameStateManager.Instance.player;var direction=point-p.PlayerCamera.transform.position;float yaw=Mathf.Atan2(direction.x,direction.z)*Mathf.Rad2Deg;float pitch=-Mathf.Atan2(direction.y,new Vector2(direction.x,direction.z).magnitude)*Mathf.Rad2Deg;p.transform.rotation=Quaternion.Euler(0,yaw,0);typeof(ReservoirFirstPersonController).GetField("pitch",Private).SetValue(p,pitch);p.PlayerCamera.transform.localRotation=Quaternion.Euler(pitch,0,0);}
+ IEnumerator Interact(Vector3 point){held=Array.Empty<Key>();var p=GameStateManager.Instance.player;if(!p.InputCaptured)p.SetCursorCaptured(true);for(int attempt=0;attempt<8;attempt++){if(!p.InputCaptured)p.SetCursorCaptured(true);Aim(point);yield return null;if(!string.IsNullOrEmpty(p.GetComponent<PlayerInteractor>().CurrentPrompt))break;}var ray=p.PlayerCamera.ViewportPointToRay(new Vector3(.5f,.5f,0));string hitName=Physics.Raycast(ray,out var rayHit,2.5f,Physics.DefaultRaycastLayers,QueryTriggerInteraction.Ignore)?rayHit.collider.name:"none";Check(!string.IsNullOrEmpty(p.GetComponent<PlayerInteractor>().CurrentPrompt),"interaction target at "+point+" player="+p.transform.position+" camera="+p.PlayerCamera.transform.position+" forward="+p.PlayerCamera.transform.forward+" hit="+hitName+" captured="+p.InputCaptured+" active="+p.GetComponent<PlayerInteractor>().enabled);yield return KeyPress(Key.E);}
+ IEnumerator Walk(Vector3 destination){var p=GameStateManager.Instance.player;float deadline=Time.time+35;
+  while(Vector2.Distance(new Vector2(p.transform.position.x,p.transform.position.z),new Vector2(destination.x,destination.z))>.22f){if(GameStateManager.Instance.mission.Stage==MissionStage.Complete)break;if(Time.time>deadline)throw new TimeoutException("Path blocked at "+p.transform.position+" toward "+destination);if(p.GetComponent<PlayerHealth>().IsDead)throw new InvalidOperationException("Died during traversal");
+   var direction=destination-p.transform.position;direction.y=0;p.transform.rotation=Quaternion.LookRotation(direction);typeof(ReservoirFirstPersonController).GetField("pitch",Private).SetValue(p,0f);p.PlayerCamera.transform.localRotation=Quaternion.identity;if(!p.InputCaptured)p.SetCursorCaptured(true);
+   var weapon=p.GetComponent<PlayerWeapon>();held=weapon.Ammo.Magazine==0&&!weapon.Ammo.IsReloading?new[]{Key.W,Key.R}:new[]{Key.W};
+   if(allowCombat)foreach(var enemy in Object.FindObjectsByType<EnemyAI>().OrderBy(e=>Vector3.Distance(e.transform.position,p.transform.position))){if(enemy.GetComponent<EnemyHealth>().IsDead)continue;var body=enemy.GetComponentsInChildren<EnemyHitbox>().First(h=>h.Region==HitRegion.Body).GetComponent<Collider>();var delta=body.bounds.center-p.PlayerCamera.transform.position;if(delta.magnitude>12)continue;if(!Physics.Raycast(p.PlayerCamera.transform.position,delta,out var hit,delta.magnitude+.2f,Physics.DefaultRaycastLayers,QueryTriggerInteraction.Ignore)||hit.collider.GetComponentInParent<EnemyAI>()!=enemy)continue;var old=p.PlayerCamera.transform.rotation;p.PlayerCamera.transform.LookAt(body.bounds.center);weapon.TryFire();p.PlayerCamera.transform.rotation=old;break;}
+   yield return null;
+  }
+  held=Array.Empty<Key>();yield return null;yield return null;
+ }
+ IEnumerator Run(){
+  yield return Ready();Screen.SetResolution(1280,720,FullScreenMode.Windowed);yield return new WaitForSecondsRealtime(.3f);Check(GameStateManager.Instance.State==ReservoirGameState.MainMenu,"main menu boot");Check(Object.FindObjectsByType<UnityEngine.EventSystems.EventSystem>().Length==1,"one EventSystem");yield return Capture("MainMenu");
+  if(phase=="create"){
+   Check(SaveManager.Clear(out _),"isolated save slot initialized");GameStateManager.Instance.UI.RefreshContinue();Check(!GameStateManager.Instance.UI.continueGame.interactable,"continue disabled without save");Click(GameStateManager.Instance.UI.newGame);yield return Ready();var m=GameStateManager.Instance;Check(m.State==ReservoirGameState.Playing,"New Game spawns player");m.player.GetComponent<PlayerHealth>().RestoreSavedHealth(1000);m.player.GetComponent<PlayerHydration>().SetHydration(1000);Check(m.player.GetComponent<PlayerHealth>().CurrentHealth==100&&m.player.GetComponent<PlayerHydration>().CurrentHydration==100,"health and hydration clamp to maximum");
+   m.player.SetCursorCaptured(true);yield return null;yield return null;float yaw=m.player.transform.eulerAngles.y;for(int sample=0;sample<4;sample++){mouseDelta=new Vector2(100,0);yield return null;}Check(Mathf.Abs(Mathf.DeltaAngle(yaw,m.player.transform.eulerAngles.y))>.1f,"mouse look input");m.player.transform.rotation=Quaternion.identity;
+   var weapon=m.player.GetComponent<PlayerWeapon>();int shotCount=weapon.ShotsFired;firePressed=true;yield return null;yield return null;firePressed=false;yield return null;Check(weapon.ShotsFired>shotCount,"left mouse button fires pistol");yield return KeyPress(Key.R);yield return new WaitForSeconds(1.6f);Check(weapon.Ammo.Magazine==8,"pistol reload");
+   allowCombat=false;yield return Walk(new Vector3(0,0,20));yield return new WaitForSeconds(3.5f);Check(m.player.GetComponent<PlayerHealth>().CurrentHealth<100&&Object.FindObjectsByType<EnemyAI>().Any(e=>e.State==EnemyState.Attack),"enemy pursues and deals melee damage");yield return KeyPress(Key.Escape);Check(m.State==ReservoirGameState.Paused&&Time.timeScale==0,"ESC pauses");int pausedHealth=m.player.GetComponent<PlayerHealth>().CurrentHealth;var position=m.player.transform.position;yield return new WaitForSecondsRealtime(1.4f);Check(m.player.GetComponent<PlayerHealth>().CurrentHealth==pausedHealth&&m.player.transform.position==position&&!weapon.TryFire()&&Object.FindObjectsByType<EnemyAI>().All(e=>!e.enabled),"pause blocks movement weapons and enemies");yield return Capture("Pause");Click(m.UI.resume);yield return null;yield return null;Check(m.State==ReservoirGameState.Playing&&m.player.InputCaptured,"resume restores input");
+   m.player.GetComponent<PlayerHealth>().TakeDamage(999);Check(m.State==ReservoirGameState.GameOver,"death opens game over");yield return new WaitForSecondsRealtime(.9f);yield return Capture("GameOver");Click(m.UI.retry);yield return Ready();m=GameStateManager.Instance;Check(m.player.GetComponent<PlayerHealth>().CurrentHealth==100,"retry restores checkpoint health");allowCombat=true;
+   yield return Walk(new Vector3(2.6f,0,8.4f));var pickup=Object.FindObjectsByType<RecoveryPickup>().Where(i=>i.ItemType==RecoveryItemType.WaterBottle).OrderBy(i=>Vector3.Distance(i.transform.position,m.player.transform.position)).First();yield return Interact(pickup.transform.position+Vector3.up*.7f);yield return null;Check(pickup==null,"recovery item consumed through E interaction");
+   yield return Walk(new Vector3(0,0,20));yield return Walk(new Vector3(0,0,25));Check(m.player.GetComponent<PlayerHydration>().IsInWater&&Mathf.Abs(m.player.EffectiveWalkSpeed-2.4f)<.01f,"flooded movement and hydration");yield return Walk(new Vector3(0,0,40.5f));yield return Walk(new Vector3(0,0,46));yield return Capture("HUD");
+   var valves=Object.FindObjectsByType<ValveController>().OrderBy(v=>v.name).ToArray();yield return Walk(new Vector3(-3.2f,0,47.2f));yield return Interact(valves[0].transform.position);yield return new WaitForSeconds(.85f);Check(valves[0].IsClosed&&!valves[1].IsClosed,"Valve A closed independently");m.SetState(ReservoirGameState.Paused);yield return Capture("ManualSave");Click(m.UI.save);Check(SaveManager.TryRead(out var saved,out _)&&saved.collected.Length>0&&saved.deadEnemies.Length>0&&saved.mission==(int)MissionStage.CloseValves,"manual save records progress items and enemy deaths");File.WriteAllText(Path.Combine(output,"saved-snapshot.json"),JsonUtility.ToJson(saved,true));Click(m.UI.pauseMain);yield return Ready();Check(Time.timeScale==1&&GameStateManager.Instance.UI.continueGame.interactable,"return to menu preserves save and resets time");
+  }else if(phase=="restore"){
+   Check(SaveManager.TryRead(out var before,out _),"previous process save read");Click(GameStateManager.Instance.UI.continueGame);yield return Ready();var m=GameStateManager.Instance;Check(m.mission.Stage==MissionStage.CloseValves&&m.mission.ClosedValveCount==1,"mission and Valve A restored after process restart");Check(m.player.GetComponent<PlayerHealth>().CurrentHealth==before.health&&m.player.GetComponent<WeaponAmmo>().Magazine==before.magazine,"vitals and ammo restored");Check(before.collected.All(id=>!Object.FindObjectsByType<StableSaveId>(FindObjectsInactive.Include).First(i=>i.Id==id).gameObject.activeSelf)&&before.deadEnemies.All(id=>!Object.FindObjectsByType<StableSaveId>(FindObjectsInactive.Include).First(i=>i.Id==id).gameObject.activeSelf),"collected items and dead enemies remain absent");
+   var valves=Object.FindObjectsByType<ValveController>().OrderBy(v=>v.name).ToArray();yield return Walk(new Vector3(3.2f,0,47.2f));yield return Interact(valves[1].transform.position);yield return new WaitForSeconds(.85f);Check(m.mission.Stage==MissionStage.StopPump,"Valve B advances mission");var pump=Object.FindAnyObjectByType<MainPumpController>();yield return Walk(new Vector3(0,0,53));yield return Interact(pump.transform.position+Vector3.up*1.2f);Check(!pump.IsRunning&&m.mission.Stage==MissionStage.Escape&&!Object.FindAnyObjectByType<PumpPresentation>().IsRotating,"pump stops mechanics and advances escape");Check(SaveManager.TryRead(out var after,out _)&&!after.pumpRunning&&after.valves.All(v=>v.closed),"pump stop automatically saved");
+   yield return Walk(new Vector3(-3,0,53));yield return Walk(new Vector3(-3,0,57));yield return Walk(new Vector3(0,0,57));yield return Walk(new Vector3(0,0,61));yield return Walk(new Vector3(0,0,75));yield return Walk(new Vector3(0,0,83));yield return Walk(new Vector3(0,0,87));Check(m.State==ReservoirGameState.Ending&&m.mission.Stage==MissionStage.Complete,"physical escape trigger opens ending");Check(Time.timeScale==0&&!m.player.enabled&&!m.player.GetComponent<PlayerWeapon>().enabled&&m.hud.alpha==0,"ending locks gameplay and hides HUD");yield return new WaitForSecondsRealtime(1);yield return Capture("Ending");Click(m.UI.endingMain);yield return Ready();Check(Time.timeScale==1&&GameStateManager.Instance.State==ReservoirGameState.MainMenu,"ending returns to main menu");
+  }else throw new ArgumentException("Unknown verification phase");
+ }
+}
+}
+
+
+
+
+
+
+

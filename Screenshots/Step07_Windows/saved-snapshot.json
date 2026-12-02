@@ -1,0 +1,47 @@
+{
+    "game": "RESERVOIR",
+    "version": 1,
+    "scene": "Level_Reservoir_Final",
+    "checkpointId": "218fd5178e9f4b33890aeee88ff080d0",
+    "position": {
+        "x": 0.0,
+        "y": 0.05000000074505806,
+        "z": 44.5
+    },
+    "yaw": 0.0,
+    "health": 100,
+    "hydration": 94.86782836914063,
+    "magazine": 2,
+    "reserve": 24,
+    "mission": 3,
+    "pumpRunning": true,
+    "valves": [
+        {
+            "id": "2c3437959eeb47c1aba4fe077263dfec",
+            "closed": true
+        },
+        {
+            "id": "56c9df4eeccb40e98b95ca7d1844537e",
+            "closed": false
+        }
+    ],
+    "collected": [
+        "898609abbb984c60b7a88d9db4064321"
+    ],
+    "deadEnemies": [
+        "298ccda8285d4fcbb6f0f814ebf054e3",
+        "4ed80b7c86ea4fbbafd35531118517a1"
+    ],
+    "spoken": [
+        "start",
+        "enemy",
+        "water",
+        "control"
+    ],
+    "horror": [
+        "e0a3e39907944ce4a85a1bc210cb878f",
+        "d124c4dd00134ed89281244e0c07f9bc",
+        "0471cd638c5f41e69f56f7fcd72946be"
+    ],
+    "savedUtc": "2026-11-08T19:03:10.4684537Z"
+}

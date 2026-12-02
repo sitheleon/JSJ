@@ -1,0 +1,176 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7187b674bf46c2c4daff085ce6b7e01a, type: 3}
+  m_Name: SewerEnvironmentSettings
+  m_EditorClassIdentifier: Assembly-CSharp-Editor::Reservoir.Editor.SewerEnvironmentSettings
+  version: 9
+  slots:
+  - label: "01 \uC2DC\uC791 \uC7A5\uC18C \xB7 Old factory"
+    enabled: 1
+    folder: Assets/_Game/StartPlace
+    modelFilter: []
+    nodeFilter: []
+    room: 01_ApartmentBasement
+    placement: 1
+    fit: 1
+    fixedScale: 0.93
+    yawOverride: 0
+    offset: {x: 0, y: 0, z: 0}
+    heightScale: 0
+    scaleMultiplier: 1
+    useRegion: 1
+    regionCenter: {x: 0, y: 0, z: -1.8774195}
+    cropToRoom: 1
+    cropHeight: 7
+    cropMargin: {x: 1, y: 0}
+    curtainStart: 0
+    curtainEnd: 0
+    fillFloor: 0
+    sideWalls: 1
+    channelWaterDepth: 0
+    hideShell: 1
+    addMeshColliders: 1
+    hideDressing: 1
+  - label: "02 \uC800\uB958\uC2E4 \xB7 The Sewer (\uC6D0\uD615 \uCC54\uBC84)"
+    enabled: 1
+    folder: Assets/_Game/Sewer/Corridor3
+    modelFilter: []
+    nodeFilter: []
+    room: 02_ReservoirRoom
+    placement: 1
+    fit: 1
+    fixedScale: 1.85
+    yawOverride: 0
+    offset: {x: 0, y: 0, z: 0}
+    heightScale: 0
+    scaleMultiplier: 1
+    useRegion: 1
+    regionCenter: {x: 53.1, y: -0.78, z: 21}
+    cropToRoom: 1
+    cropHeight: 12
+    cropMargin: {x: 3.5, y: 0}
+    curtainStart: 1
+    curtainEnd: 1
+    fillFloor: 1
+    sideWalls: 1
+    channelWaterDepth: 0
+    hideShell: 1
+    addMeshColliders: 0
+    hideDressing: 0
+  - label: "03 \uC81C\uC5B4\uC2E4 \xB7 Sewer kit (cross)"
+    enabled: 1
+    folder: Assets/_Game/Sewer/Corridor2
+    modelFilter: []
+    nodeFilter:
+    - sewerCross
+    room: 03_PumpControlRoom
+    placement: 1
+    fit: 2
+    fixedScale: 0
+    yawOverride: 0
+    offset: {x: 0, y: 0, z: 0}
+    heightScale: 1.058
+    scaleMultiplier: 1
+    useRegion: 0
+    regionCenter: {x: 0, y: 0, z: 0}
+    cropToRoom: 0
+    cropHeight: 12
+    cropMargin: {x: 0.5, y: 0}
+    curtainStart: 0
+    curtainEnd: 1
+    fillFloor: 0
+    sideWalls: 0
+    channelWaterDepth: 0.45
+    hideShell: 1
+    addMeshColliders: 0
+    hideDressing: 0
+  - label: "04 \uD1B5\uB85C \xB7 MODULO_sewer_01"
+    enabled: 1
+    folder: Assets/_Game/Sewer/Corridor1
+    modelFilter:
+    - modulo_sewer_01
+    nodeFilter: []
+    room: 04_PipeCorridor
+    placement: 0
+    fit: 1
+    fixedScale: 0
+    yawOverride: 0
+    offset: {x: 0, y: 0, z: 0}
+    heightScale: 0
+    scaleMultiplier: 1
+    useRegion: 0
+    regionCenter: {x: 0, y: 0, z: 0}
+    cropToRoom: 1
+    cropHeight: 12
+    cropMargin: {x: 1, y: 0}
+    curtainStart: 0
+    curtainEnd: 1
+    fillFloor: 0
+    sideWalls: 0
+    channelWaterDepth: 0
+    hideShell: 1
+    addMeshColliders: 0
+    hideDressing: 0
+  - label: "05 \uC5EC\uACFC\uC2E4 \xB7 Sewer kit (straight)"
+    enabled: 1
+    folder: Assets/_Game/Sewer/Corridor2
+    modelFilter: []
+    nodeFilter:
+    - sewerSraight
+    room: 05_FiltrationHall
+    placement: 0
+    fit: 1
+    fixedScale: 0
+    yawOverride: 0
+    offset: {x: 0, y: 0, z: 0}
+    heightScale: 0
+    scaleMultiplier: 1
+    useRegion: 0
+    regionCenter: {x: 0, y: 0, z: 0}
+    cropToRoom: 0
+    cropHeight: 12
+    cropMargin: {x: 0.5, y: 0}
+    curtainStart: 1
+    curtainEnd: 0
+    fillFloor: 0
+    sideWalls: 0
+    channelWaterDepth: 0.45
+    hideShell: 1
+    addMeshColliders: 0
+    hideDressing: 0
+  - label: "06 \uCE68\uC218 \uBC30\uAD00\uC2E4 \xB7 Sewer kit (straight)"
+    enabled: 1
+    folder: Assets/_Game/Sewer/Corridor2
+    modelFilter: []
+    nodeFilter:
+    - sewerSraight
+    room: 06_FloodedGallery
+    placement: 0
+    fit: 1
+    fixedScale: 0
+    yawOverride: 0
+    offset: {x: 0, y: 0, z: 0}
+    heightScale: 0
+    scaleMultiplier: 1
+    useRegion: 0
+    regionCenter: {x: 0, y: 0, z: 0}
+    cropToRoom: 0
+    cropHeight: 12
+    cropMargin: {x: 0.5, y: 0}
+    curtainStart: 0
+    curtainEnd: 1
+    fillFloor: 0
+    sideWalls: 0
+    channelWaterDepth: 0.45
+    hideShell: 1
+    addMeshColliders: 0
+    hideDressing: 0

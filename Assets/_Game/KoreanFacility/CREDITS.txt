@@ -1,0 +1,1 @@
+New Hangul signage and kit assemblies authored for 청솔마을 2단지. Existing project SignagePainter and Korean font reused. Selected CC0 models remain dependent on Assets/_Game/Realistic; see that folder's CREDITS.md.

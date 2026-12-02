@@ -1,0 +1,48 @@
+{
+  "status": "completed",
+  "duration": 38.6,
+  "summary": {
+    "total": 5,
+    "passed": 4,
+    "failed": 0,
+    "skipped": 1,
+    "inconclusive": 0
+  },
+  "results": [
+    {
+      "FullName": "Reservoir.Tests.ReservoirLevelTests(\"Assets/_Game/Scenes/Level_Reservoir_B...\").ArtPassVisualsParticlesHeadshotDeathAndHorrorEvents",
+      "Status": "Skipped",
+      "Duration": 0.410668,
+      "Message": "Presentation belongs to ArtPass.",
+      "StackTrace": "at Reservoir.Tests.ReservoirLevelTests+<ArtPassVisualsParticlesHeadshotDeathAndHorrorEvents>d__23.MoveNext () [0x0004b] in C:\\Users\\pxvne\\JSJ\\Assets\\Reservoir\\Tests\\PlayMode\\ReservoirLevelTests.cs:267\r\nat UnityEngine.TestTools.TestEnumerator+<Execute>d__8.MoveNext () [0x0003a] in .\\Library\\PackageCache\\com.unity.test-framework@7a3849e09bd0\\UnityEngine.TestRunner\\NUnitExtensions\\Attributes\\TestEnumerator.cs:52\r\n"
+    },
+    {
+      "FullName": "Reservoir.Tests.ReservoirLevelTests(\"Assets/_Game/Scenes/Level_Reservoir_B...\").CompleteLevel_RealMovementCombatEInteractionsAndEscape",
+      "Status": "Passed",
+      "Duration": 29.142509,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "Reservoir.Tests.ReservoirLevelTests(\"Assets/_Game/Scenes/Level_Reservoir_B...\").EnemyPursuesAttacksAndPistolBodyDamageAndReloadWork",
+      "Status": "Passed",
+      "Duration": 5.197661,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "Reservoir.Tests.ReservoirLevelTests(\"Assets/_Game/Scenes/Level_Reservoir_B...\").OutOfOrderZonesAndEscapeCannotSkipRequiredConditions",
+      "Status": "Passed",
+      "Duration": 1.18871,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "Reservoir.Tests.ReservoirLevelTests(\"Assets/_Game/Scenes/Level_Reservoir_B...\").WaterRatesMovementAndAllRecoveryPrefabsUseExistingInteractor",
+      "Status": "Passed",
+      "Duration": 2.6162344,
+      "Message": null,
+      "StackTrace": null
+    }
+  ]
+}

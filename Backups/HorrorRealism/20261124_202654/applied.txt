@@ -1,0 +1,1 @@
+Horror realism applied: 54 lights balanced; 6 spatial beats; 123 occlusion sources; 3 dust systems; 2 smoke curve errors fixed. Colliders=464; residents=26; selected reload preserved. Backup=C:\Users\pxvne\JSJ\Backups\HorrorRealism\20261124_202654

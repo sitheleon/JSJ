@@ -1,0 +1,36 @@
+        IEnumerator Flood()
+        {
+            mission?.SetObjectiveOverride("물이 차오른다 — 출입구가 열릴 때까지 버티십시오.");
+            subtitles?.PlayOnce("exit_flood", "물이 차오른다... 놈들이 더 빨라졌어!");
+            if (floodSource != null && floodClip != null) { floodSource.clip = floodClip; floodSource.loop = true; floodSource.volume = 0f; floodSource.Play(); }
+            if (roarClip != null && gateSource != null) gateSource.PlayOneShot(roarClip);
+            // The water has to come from somewhere: the outlets burst first, then the level creeps up from below the floor
+            // (the slab hides the surface until it is really there, so nothing pops into existence).
+            foreach (var s in floodSources) if (s != null) { s.gameObject.SetActive(true); s.Play(true); }
+            if (burstSource != null && burstClip != null) burstSource.PlayOneShot(burstClip);
+            for (float t = 0; t < sourceLead; t += Time.deltaTime)
+            {
+                if (floodSource != null) floodSource.volume = Mathf.Lerp(0f, .45f, t / Mathf.Max(.01f, sourceLead));
+                yield return null;
+            }
+            Vector3 low = floodSurface != null ? floodSurface.position : Vector3.zero;
+            Vector3 start = low + Vector3.down * startBelow;
+            if (floodSurface != null) { floodSurface.position = start; floodSurface.gameObject.SetActive(true); }
+            for (float t = 0; t < floodTime; t += Time.deltaTime)
+            {
+                float k = Mathf.SmoothStep(0, 1, t / floodTime);
+                float height = Mathf.Lerp(-startBelow, floodDepth, k);
+                if (floodSurface != null) floodSurface.position = low + Vector3.up * height;
+                if (floodSource != null) floodSource.volume = Mathf.Lerp(.45f, .9f, k);
+                if (!Flooded && height > .12f)
+                {
+                    Flooded = true;
+                    if (floodZone != null) floodZone.enabled = true;   // WaterZone: water speed for enemies, wading + thirst for the player
+                    EmpowerInFlood();
+                }
+                yield return null;
+            }
+            if (floodSurface != null) floodSurface.position = low + Vector3.up * floodDepth;
+            // the outlets keep running, a little calmer
+            foreach (var s in floodSources) if (s != null) { var em = s.emission; em.rateOverTimeMultiplier *= .6f; }
+        }

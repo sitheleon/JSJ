@@ -1,0 +1,34 @@
+{
+  "status": "completed",
+  "duration": 2.04,
+  "summary": {
+    "total": 3,
+    "passed": 3,
+    "failed": 0,
+    "skipped": 0,
+    "inconclusive": 0
+  },
+  "results": [
+    {
+      "FullName": "Reservoir.Tests.FrontendSystemTests.CorruptVersionAndMissingSaveRecoverWithoutCrash",
+      "Status": "Passed",
+      "Duration": 1.0978312,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "Reservoir.Tests.FrontendSystemTests.MenuButtonsOverwriteContinueAndSceneIsolation",
+      "Status": "Passed",
+      "Duration": 0.5954218,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "Reservoir.Tests.FrontendSystemTests.SettingsApplyImmediatelyAndSurviveSceneLoad",
+      "Status": "Passed",
+      "Duration": 0.3161392,
+      "Message": null,
+      "StackTrace": null
+    }
+  ]
+}

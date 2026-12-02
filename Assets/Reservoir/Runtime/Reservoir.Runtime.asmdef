@@ -1,0 +1,8 @@
+{
+  "name": "Reservoir.Runtime",
+  "rootNamespace": "Reservoir",
+  "references": [
+    "Unity.InputSystem", "UnityEngine.UI", "Unity.TextMeshPro", "Unity.AI.Navigation", "Unity.RenderPipelines.Core.Runtime"
+  ],
+  "autoReferenced": true
+}

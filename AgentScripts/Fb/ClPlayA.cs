@@ -1,0 +1,10 @@
+using System.Linq; using System.Text; using UnityEngine; using UnityEngine.InputSystem; using UnityEngine.InputSystem.LowLevel; using Reservoir;
+var sb = new StringBuilder(); var gsm = GameStateManager.Instance; if (gsm != null && gsm.State != ReservoirGameState.Playing) gsm.SetState(ReservoirGameState.Playing);
+var p = Object.FindAnyObjectByType<ReservoirFirstPersonController>(); var hp = p.GetComponent<PlayerHealth>(); var hy = p.GetComponent<PlayerHydration>(); var bag = p.GetComponent<PlayerInventory>();
+var pk = Object.FindObjectsByType<RecoveryPickup>().First(x => x.ItemType == RecoveryItemType.Chemlight);
+sb.AppendLine($"prompt '{pk.Prompt}' at {pk.transform.position}");
+bool ok = pk.TryInteract(hp, hy, out var msg); sb.AppendLine($"pick {ok} '{msg}'"); if (ok) Object.Destroy(pk.gameObject);
+bag.TryAdd(RecoveryItemType.Chemlight, 1f);
+sb.AppendLine($"bag chem {bag.Count(RecoveryItemType.Chemlight)} thrower {p.GetComponent<ChemlightThrower>() != null} cam fwd {p.PlayerCamera.transform.forward:F2} pos {p.transform.position:F1}");
+InputSystem.QueueStateEvent(Keyboard.current, new KeyboardState(Key.Digit3));
+return sb.ToString();
