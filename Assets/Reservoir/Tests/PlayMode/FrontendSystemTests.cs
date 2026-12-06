@@ -25,7 +25,11 @@ public sealed class FrontendSystemTests {
   GameFlow.ContinueRequested=false;Time.timeScale=1;yield return Load(Menu);
  }
  void Queue(){if(InputState.currentUpdateType!=InputUpdateType.Dynamic)return;keyboard.MakeCurrent();mouse.MakeCurrent();InputSystem.QueueStateEvent(keyboard,new KeyboardState(held));InputSystem.QueueStateEvent(mouse,new MouseState());}
- [UnityTearDown] public IEnumerator Cleanup(){
+ ReservoirLevelTests nested;
+ [UnityTearDown] public IEnumerator Cleanup(){NewsEnding.Enabled=true;
+  // the nested ReservoirLevelTests fixture (FullFinalLevel…) never reaches its own TearDown when it fails: run it here,
+  // or its virtual keyboard/mouse (and input hook) stay behind and Mouse.current is a dead test mouse in the editor
+  if(nested!=null){var n=nested;nested=null;yield return n.TearDown();}
   held=Array.Empty<Key>();InputSystem.onBeforeUpdate-=Queue;if(keyboard!=null&&keyboard.added)InputSystem.RemoveDevice(keyboard);if(mouse!=null&&mouse.added)InputSystem.RemoveDevice(mouse);
   InputSystem.settings.backgroundBehavior=oldBackground;InputSystem.settings.editorInputBehaviorInPlayMode=oldInput;Time.maximumDeltaTime=oldMaxDelta;Time.timeScale=1;SaveManager.TestDirectory=null;
   if(directory!=null&&Path.GetFullPath(directory).StartsWith(Path.GetFullPath(Path.Combine(Application.temporaryCachePath,"ReservoirStep07Tests"))+Path.DirectorySeparatorChar,StringComparison.OrdinalIgnoreCase))Directory.Delete(directory,true);
@@ -72,6 +76,7 @@ public sealed class FrontendSystemTests {
   foreach(var valve in Object.FindObjectsByType<ValveController>())valve.RestoreSavedState(true);manager.mission.RestoreSavedStage(MissionStage.StopPump);var pump=Object.FindAnyObjectByType<MainPumpController>();Assert.IsTrue(pump.TryInteract(manager.player.GetComponent<PlayerHealth>(),manager.player.GetComponent<PlayerHydration>(),out _));
   Assert.IsTrue(SaveManager.TryRead(out var saved,out _));Assert.IsFalse(saved.pumpRunning);Assert.AreEqual((int)MissionStage.Escape,saved.mission);Assert.IsFalse(Object.FindAnyObjectByType<PumpPresentation>().IsRotating);
   manager.MainMenu();yield return Ready();GameStateManager.Instance.UI.continueGame.onClick.Invoke();yield return Ready();manager=GameStateManager.Instance;Assert.IsFalse(Object.FindAnyObjectByType<MainPumpController>().IsRunning);Assert.IsFalse(Object.FindAnyObjectByType<PumpPresentation>().IsRotating);Assert.AreEqual(2,manager.mission.ClosedValveCount);Assert.AreEqual(MissionStage.Escape,manager.mission.Stage);
+  NewsEnding.Enabled=false;// this test times the ending card itself
   var shot=Object.FindAnyObjectByType<StorySubtitles>().PlayedCount;Assert.IsTrue(manager.mission.TryEscape(manager.player.GetComponent<PlayerHealth>()));Assert.IsFalse(manager.mission.TryEscape(manager.player.GetComponent<PlayerHealth>()));Assert.AreEqual(ReservoirGameState.Ending,manager.State);Assert.AreEqual(0,Time.timeScale);Assert.IsFalse(manager.player.enabled);Assert.AreEqual(0,manager.hud.alpha);yield return new WaitForSecondsRealtime(.9f);Assert.AreEqual(1,manager.UI.endingFade.alpha);Assert.IsTrue(manager.UI.ending.activeSelf);manager.UI.endingMain.onClick.Invoke();yield return Ready();Assert.AreEqual(1,Time.timeScale);Assert.AreEqual(ReservoirGameState.MainMenu,GameStateManager.Instance.State);
  }
  [UnityTest,Category("FrontendEditor")] public IEnumerator CorruptVersionAndMissingSaveRecoverWithoutCrash(){
@@ -79,7 +84,7 @@ public sealed class FrontendSystemTests {
   GameStateManager.Instance.NewGame();Assert.IsTrue(GameStateManager.Instance.UI.overwrite.activeSelf);GameStateManager.Instance.UI.confirmNew.onClick.Invoke();yield return Ready();Assert.IsTrue(SaveManager.TryRead(out var valid,out _));valid.version=99;File.WriteAllText(SaveManager.FilePath,JsonUtility.ToJson(valid));Assert.IsFalse(SaveManager.TryRead(out _,out message));Assert.IsTrue(message.Contains("버전"));SaveManager.Clear(out _);GameStateManager.Instance.player.GetComponent<PlayerHealth>().TakeDamage(999);GameStateManager.Instance.Retry();yield return Ready();Assert.AreEqual(100,GameStateManager.Instance.player.GetComponent<PlayerHealth>().CurrentHealth);Assert.AreEqual(MissionStage.Investigate,GameStateManager.Instance.mission.Stage);
  }
  [UnityTest] public IEnumerator FullFinalLevelFromMovementToEnding(){
-  InputSystem.onBeforeUpdate-=Queue;var fixture=new ReservoirLevelTests(Final);yield return fixture.SetUp();yield return fixture.CompleteLevel_RealMovementCombatEInteractionsAndEscape();Assert.AreEqual(ReservoirGameState.Ending,GameStateManager.Instance.State);yield return fixture.TearDown();
+  InputSystem.onBeforeUpdate-=Queue;var fixture=nested=new ReservoirLevelTests(Final);yield return fixture.SetUp();yield return fixture.CompleteLevel_RealMovementCombatEInteractionsAndEscape();Assert.AreEqual(ReservoirGameState.Ending,GameStateManager.Instance.State);yield return fixture.TearDown();
  }
  [UnityTest,Category("FrontendEditor")] public IEnumerator SettingsApplyImmediatelyAndSurviveSceneLoad(){
   var ui=GameStateManager.Instance.UI;float master=GameSettings.Master,sfx=GameSettings.Sfx,sens=GameSettings.Sensitivity;int quality=GameSettings.Quality;int width=GameSettings.Width,height=GameSettings.Height;bool fullscreen=GameSettings.Fullscreen;

@@ -298,7 +298,6 @@ namespace Reservoir.Editor
                 float t = T(i), w = N(r), wob = 1 + .15f * Mathf.Sin(t * 2 * Mathf.PI * .23f);
                 x[i] = lp.Run(w) * 1.6f + bp.Run(w) * .5f;
                 for (int h = 1; h <= 4; h++) x[i] += Mathf.Sin(2 * Mathf.PI * 47.3f * h * t) * .05f / h * wob;
-                x[i] += Mathf.Sin(2 * Mathf.PI * 11.8f * t) > .97f ? N(r) * .05f : 0;
             }
             return Master(Loop(x, 1f), .7f, .95f, false);
         }

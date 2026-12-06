@@ -9,6 +9,9 @@ namespace Reservoir
     {
         [SerializeField] private TMP_Text label;
         [SerializeField] private GameObject panel;
+        [Tooltip("Off: lines are only recorded (saves, incident log unlocks, one-shot events) — the story is read in the incident log [J].")]
+        [SerializeField] private bool showLines = false;
+        public bool ShowLines { get => showLines; set => showLines = value; }
         private readonly HashSet<string> spoken = new();
         private readonly Queue<string> pending = new();
         private Coroutine playback;
@@ -18,6 +21,7 @@ namespace Reservoir
         {
             if (!spoken.Add(id)) return;
             Spoken?.Invoke(id);
+            if (!showLines) return;
             pending.Enqueue(line);
             if (playback == null) playback = StartCoroutine(PlayQueue());
         }

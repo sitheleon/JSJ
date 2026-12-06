@@ -28,6 +28,10 @@ namespace Reservoir
         public Section emptyReload = new Section(3.1f, 5.8f);
         public Section rack = new Section(5.8f, 7.8f);
         public Section idle = new Section(7.8f, 8.8f);
+        [Tooltip("Optional walk loop used instead of idle while the player moves (zero length = off).")]
+        public Section walk;
+        public CharacterController mover;
+        [Tooltip("Horizontal speed (m/s) above which the walk loop plays.")] public float walkSpeed = 1.2f;
         [Tooltip("Fire section playback speed (the baked shot is slower than the fire interval).")]
         public float fireSpeed = 1.35f;
         public bool rackOnStart = true;
@@ -88,7 +92,9 @@ namespace Reservoir
         }
 
         void Hold(float at, string state) { current = new Section(at, at); time = at; speed = 0; looping = false; holdEnd = true; State = state; }
-        void Idle() { if (lockedOpen) Hold(lastShot.end, "locked"); else Play(idle, 1f, true, "idle"); }
+        void Idle() { if (lockedOpen) Hold(lastShot.end, "locked"); else if (Moving) Play(walk, 1f, true, "walk"); else Play(idle, 1f, true, "idle"); }
+
+        bool Moving { get { if (mover == null || walk.Length <= 0f) return false; var v = mover.velocity; v.y = 0f; return v.magnitude > walkSpeed; } }
 
         void LateUpdate()
         {
@@ -106,6 +112,8 @@ namespace Reservoir
                 else Idle();
             }
             wasReloading = reloading;
+            // Idle and walk loops swap as the player starts or stops moving.
+            if ((State == "idle" && Moving) || (State == "walk" && !Moving)) Idle();
 
             float before = time;
             time += Time.deltaTime * speed;

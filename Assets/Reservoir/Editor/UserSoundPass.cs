@@ -129,7 +129,7 @@ namespace Reservoir.Editor
             const string fWalk = "걷는 소리.mp3", fWade = "물에서 걷는 소리.mp3", fDrink = "물 마시는 소리(노이즈게이트해야겟다,,).mp3", fPick = "아이템 먹는 소리(피치낮춰야할듯).mp3",
                 fReload = "총장전.mp3", fBreath = "호흡소리.mp3", fDeath = "죽는소리.mp3", fScream = "괴물 등장 소리 후보 1(비명 소리).mp3", fEfx = "괴물 등장 소리 후보 2(efx).mp3",
                 fDrip = "물 떨어지는 소리.mp3", fBed = "브금 없이 소리 살짝 깔아도 좋을듯한_.mp3", fBgm = "브금1.mp3";
-            foreach (var f in new[] { fWalk, fWade, fDrink, fPick, fReload, fBreath, fDeath }) Import(f, AudioClipLoadType.DecompressOnLoad, false);
+            foreach (var f in new[] { fWalk, fWade, fDrink, fPick, fReload, fBreath, fDeath, fBed }) Import(f, AudioClipLoadType.DecompressOnLoad, false);
 
             var walk = Slice(Mono(Raw(fWalk)), .04f, .18f, .22f, .45f, .12f);
             var steps = walk.Select((s, i) => Save("step_concrete_" + i.ToString("00"), s)).ToArray();
@@ -149,8 +149,12 @@ namespace Reservoir.Editor
 
             Import(fBgm, AudioClipLoadType.Streaming, false);
             Import(fDrip, AudioClipLoadType.CompressedInMemory, true);
-            Import(fBed, AudioClipLoadType.CompressedInMemory, false);
-            AudioClip scream = Raw(fScream), efx = Raw(fEfx), drip = Raw(fDrip), bed = Raw(fBed), bgm = Raw(fBgm);
+            // 2026-12-06: the bed recording has a machine rattle (10 Hz, ~25x louder than the rest) from ~3.7 s to ~12.6 s; keep only the quiet parts either side
+            var bedRaw = Mono(Raw(fBed)); int bedA = (int)(3.55f * SR), bedB = (int)(12.9f * SR);
+            var bedHead = Fade(Cut(bedRaw, 0, bedA), 0f, .06f); var bedTail = Fade(Cut(bedRaw, bedB, bedRaw.Length), .06f, 0f);
+            var bedClip = Save("ambient_bed", bedHead.Concat(bedTail).ToArray(), true);
+            log.AppendLine($"ambient bed: machine rattle cut, {bedRaw.Length / (float)SR:0.00}s → {bedClip.length:0.00}s");
+            AudioClip scream = Raw(fScream), efx = Raw(fEfx), drip = Raw(fDrip), bed = bedClip, bgm = Raw(fBgm);
 
             // ---- main menu: BGM 1
             var final = FrontendBuilder.FinalPath;
@@ -194,7 +198,10 @@ namespace Reservoir.Editor
                 EditorUtility.SetDirty(s);
             }
             foreach (var j in Object.FindObjectsByType<JumpScare>(FindObjectsInactive.Include))
+            {
                 if (j.phantom != null && j.sting != null && j.sting.name.StartsWith("fb_sting")) { j.sting = efx; EditorUtility.SetDirty(j); log.AppendLine("jump scare " + j.id + ": efx"); }
+                if (j.phantom != null) { j.scream = scream; EditorUtility.SetDirty(j); }   // rush: the scream hits when it reaches the camera
+            }
             n = 0;
             foreach (var c in Object.FindObjectsByType<ArtAudioCue>(FindObjectsInactive.Include))
                 if (c.clip != null && c.clip.name == "amb_water_drops" && drip != null) { c.clip = drip; EditorUtility.SetDirty(c); n++; }

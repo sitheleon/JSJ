@@ -114,6 +114,7 @@ Shader "Reservoir/Water"
             {
                 float stepLen = 0.05;
                 float3 pos = posWS + R * 0.03;
+                float2 hitUV = 0; float hitA = 0;
                 [loop] for (int s = 0; s < 32; s++)
                 {
                     pos += R * stepLen; stepLen *= 1.17;
@@ -127,10 +128,12 @@ Shader "Reservoir/Water"
                     if (diff > 0 && diff < 0.2 + stepLen * 2.5)
                     {
                         float2 edge = saturate(min(uv, 1 - uv) * 7);
-                        return half4(SampleSceneColor(uv), edge.x * edge.y * saturate(1.15 - s / 32.0));
+                        hitUV = uv; hitA = edge.x * edge.y * saturate(1.15 - s / 32.0);
+                        break;
                     }
                 }
-                return half4(0, 0, 0, 0);
+                // Sample colour outside the loop: gradients in a divergent loop are undefined on Metal.
+                return hitA > 0 ? half4(SampleSceneColor(hitUV), hitA) : half4(0, 0, 0, 0);
             }
 
             half4 frag(Varyings i) : SV_Target

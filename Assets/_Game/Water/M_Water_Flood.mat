@@ -25,23 +25,23 @@ Material:
     m_TexEnvs: []
     m_Ints: []
     m_Floats:
-    - _EdgeSoftness: 0.035
-    - _FilmAmount: 0.2
-    - _FlowSpeed: 0.14
-    - _FoamAmount: 0.55
-    - _FresnelBias: 0.09
-    - _GlintLift: 0.9
-    - _Murk: 6
+    - _EdgeSoftness: 0.06
+    - _FilmAmount: 0.55
+    - _FlowSpeed: 0.12
+    - _FoamAmount: 0.45
+    - _FresnelBias: 0.07
+    - _GlintLift: 0.6
+    - _Murk: 7
     - _ReflectionStrength: 0.2
     - _Refraction: 0.03
     - _RippleStrength: 1.35
     - _SSRStrength: 1
-    - _Sheen: 0.18
+    - _Sheen: 0.14
     - _ShoreWidth: 0
     - _Smoothness: 0.96
-    - _SpecularIntensity: 3.4
-    - _WaveScale: 1.6
-    - _WaveStrength: 0.38
+    - _SpecularIntensity: 3
+    - _WaveScale: 1.1
+    - _WaveStrength: 0.45
     - _WetRim: 0
     m_Colors:
     - _DeepColor: {r: 0.035, g: 0.06999998, b: 0.049999982, a: 1}

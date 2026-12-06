@@ -6,12 +6,14 @@ using UnityEngine;
 namespace Reservoir
 {
     /// <summary>
-    /// Final hold-out at the B3 emergency exit, started by the right keypad code:
-    ///  0 s   alarm, the exit shutter starts grinding open (takes <see cref="duration"/>)
-    ///  ~2 s  the barred gates of the side niches lift and the first residents come out; the rest follow in waves
-    ///        through the whole hold-out (sooner when the player has cleared the last one)
+    /// Final escape run through the B3 pillar hall, started by the right keypad code at the hall door
+    /// (the code is in the last incident note at the bottom of the stair):
+    ///  0 s   alarm ("1분 내로 탈출하십시오"), the hall door lifts, the exit shutter at the far end opens and daylight-white
+    ///        light pours in; the residents behind the first pillars come straight at the player
+    ///  then  the side niches empty in waves — each when its time comes or when the player gets that far up the hall
+    ///        (<see cref="HoldWave.atZ"/>); the north niches' barred gates lift for theirs; late ones come from behind
     ///  50 %  the hall floods: water rises, everyone in it is faster (water speed) and the residents are empowered
-    ///  100 % the shutter is open — run.
+    ///  100 % not out yet: the exit shutter slams down, the light dies — the run is lost (the player dies → retry).
     /// </summary>
     [DisallowMultipleComponent]
     public sealed class ExitSequence : MonoBehaviour
@@ -35,10 +37,24 @@ namespace Reservoir
         [System.Serializable]
         public sealed class HoldWave
         {
-            [Range(0f, 1f), Tooltip("When it comes, as a fraction of the hold-out.")] public float at;
+            [Range(0f, 1f), Tooltip("When it comes at the latest, as a fraction of the run.")] public float at;
+            [Tooltip("Comes earlier once the player is this far up the hall (world z; 0 = time only).")] public float atZ;
+            [Tooltip("Lift the barred niche gates for this wave (they stand behind the bars until then).")] public bool opensGates;
             public GameObject[] enemies = new GameObject[0];
             public string line;
         }
+
+        [Header("Escape run")]
+        [Tooltip("Shutter in the wall between the stair corridor and the hall; lifts on the code.")] public Transform innerDoor;
+        public Collider innerBlocker;
+        public UnityEngine.AI.NavMeshObstacle innerObstacle;
+        public float innerLift = 3.6f, innerTime = 2.2f;
+        public AudioSource innerSource; public AudioClip innerClip;
+        [Tooltip("Exit shutter opening time once the code is in.")] [Min(.2f)] public float exitOpenTime = 2.4f;
+        [Tooltip("The bright light behind the exit (off until the run starts).")] public Light[] exitLights = new Light[0];
+        public GameObject[] exitGlow = new GameObject[0];
+        public string announce = "비상 개방  —  1분 내로 탈출하십시오";
+        [Min(0f)] public float announceTime = 3.5f, failDelay = 1.6f;
 
         [Header("Waves (spread over the hold-out)")]
         [Tooltip("Wave 0 steps out when the gates lift; the rest follow on schedule, or sooner once the player has cleared the field.")]
@@ -65,6 +81,9 @@ namespace Reservoir
         public AudioClip alarmClip, gateClip, gateSlamClip, floodClip, roarClip;
 
         public bool Started { get; private set; }
+        public bool Failed { get; private set; }
+        public bool Escaped => mission != null && mission.Stage == MissionStage.Complete;
+        public bool InnerOpen { get; private set; }
         public bool GatesOpen { get; private set; }
         public bool Flooded { get; private set; }
         public float Elapsed { get; private set; }
@@ -93,7 +112,13 @@ namespace Reservoir
             alarmBase = new float[alarmLights.Length];
             for (int i = 0; i < alarmLights.Length; i++) if (alarmLights[i] != null) { alarmBase[i] = alarmLights[i].intensity; alarmLights[i].enabled = false; }
             if (countdownText != null) countdownText.gameObject.SetActive(false);
+            exitBase = new float[exitLights.Length];
+            for (int i = 0; i < exitLights.Length; i++) if (exitLights[i] != null) { exitBase[i] = exitLights[i].intensity; exitLights[i].enabled = false; }
+            foreach (var g in exitGlow) if (g != null) g.SetActive(false);
         }
+        float[] exitBase;
+        float exitK;
+        bool silenced;
 
         void OnEnable() { if (mission != null) mission.StageChanged += OnStage; }
         void OnDisable() { if (mission != null) mission.StageChanged -= OnStage; }
@@ -103,8 +128,8 @@ namespace Reservoir
         {
             if (stage == MissionStage.Escape && !Started && door != null && door.RequiresCode)
             {
-                mission.SetObjectiveOverride("비상 출입구 잠금을 해제하십시오.");
-                subtitles?.PlayOnce("exit_locked", "출입구는 비밀번호로 잠겨 있을 거야... 기둥에 적힌 숫자들이 떠오른다.");
+                mission.SetObjectiveOverride("지하 3층 비상 출입구 — 비밀번호를 입력하십시오.");
+                subtitles?.PlayOnce("exit_locked", "출입구는 비밀번호로 잠겨 있을 거야.");
             }
         }
 
@@ -112,38 +137,75 @@ namespace Reservoir
         public void Begin()
         {
             if (Started || door == null) return;
-            if (!door.BeginTimedOpen(duration)) return;
+            if (!door.BeginTimedOpen(exitOpenTime, 0f)) return;
             Started = true;
             StartCoroutine(Run());
         }
 
+        Transform PlayerT => mission != null && mission.Player != null ? mission.Player.transform : null;
+
         IEnumerator Run()
         {
-            mission?.SetObjectiveOverride("출입구가 열릴 때까지 버티십시오.");
-            subtitles?.PlayOnce("exit_open", "열린다... 근데 너무 느려. 버텨야 해!");
+            mission?.SetObjectiveOverride("1분 내로 비상 출입구까지 탈출하십시오!");
+            subtitles?.PlayOnce("exit_open", "문이 열렸다... 1분 안에 나가야 해!");
             if (alarmSource != null && alarmClip != null) { alarmSource.clip = alarmClip; alarmSource.loop = true; alarmSource.Play(); }
             foreach (var l in alarmLights) if (l != null) l.enabled = true;
             if (countdownText != null) countdownText.gameObject.SetActive(true);
-
-            yield return new WaitForSeconds(gateDelay);
-            yield return OpenGates();
-            subtitles?.PlayOnce("exit_cages", "양쪽 철창이... 안에 놈들이 있었어!");
+            foreach (var g in exitGlow) if (g != null) g.SetActive(true);
+            for (int i = 0; i < exitLights.Length; i++) if (exitLights[i] != null) exitLights[i].enabled = true;
+            StartCoroutine(OpenInner());
             if (UseWaves) StartCoroutine(Waves());
+            NewsFootage.Begin(gameObject);   // frames of the run for the news ending
 
-            while (Elapsed < duration * floodAt) yield return null;
+            while (Elapsed < duration * floodAt) { if (Escaped || Failed) yield break; yield return null; }
             yield return Flood();
+        }
 
-            while (door != null && !door.IsOpen) yield return null;
-            mission?.SetObjectiveOverride("비상 출입구로 탈출하십시오!");
-            subtitles?.PlayOnce("exit_go", "열렸다! 지금이야, 나가!");
+        IEnumerator OpenInner()
+        {
+            if (innerDoor == null) { InnerOpen = true; yield break; }
+            if (innerSource != null && innerClip != null) innerSource.PlayOneShot(innerClip);
+            var start = innerDoor.position;
+            for (float t = 0; t < innerTime; t += Time.deltaTime)
+            {
+                innerDoor.position = start + Vector3.up * (innerLift * Mathf.SmoothStep(0, 1, t / innerTime));
+                // passable (and the residents can come through) once it is over head height
+                if (!InnerOpen && t / innerTime > .55f) SetInnerPassable();
+                yield return null;
+            }
+            innerDoor.position = start + Vector3.up * innerLift;
+            SetInnerPassable();
+        }
+
+        void SetInnerPassable()
+        {
+            InnerOpen = true;
+            if (innerBlocker != null) innerBlocker.enabled = false;
+            if (innerObstacle != null) innerObstacle.enabled = false;
+        }
+
+        /// <summary>Time is up before the player got out: the exit shutter slams down, the light dies, the run is lost.</summary>
+        IEnumerator Fail()
+        {
+            Failed = true;
+            if (door != null) door.SlamShut();
+            if (gateSource != null && gateSlamClip != null) gateSource.PlayOneShot(gateSlamClip);
+            foreach (var l in exitLights) if (l != null) l.enabled = false;
+            foreach (var g in exitGlow) if (g != null) g.SetActive(false);
+            mission?.SetObjectiveOverride("출입구가 잠겼다 — 탈출 실패");
+            var hud = FindAnyObjectByType<CombatHUD>();
+            if (hud != null) hud.ShowItemMessage("출입구가 다시 잠겼습니다. 탈출 실패.", false);
+            yield return new WaitForSeconds(failDelay);
+            if (Escaped) yield break;
+            var hp = mission != null ? mission.Player : FindAnyObjectByType<PlayerHealth>();
+            if (hp != null && !hp.IsDead) hp.TakeDamage(Mathf.Max(1, hp.CurrentHealth));
         }
 
         IEnumerator OpenGates()
         {
             if (gateSource != null && gateClip != null) gateSource.PlayOneShot(gateClip);
             // they are already standing there in the dark as the bars start to rise
-            if (UseWaves) Release(0, false);
-            else foreach (var c in caged) if (!DeadInSave(c)) c.SetActive(true);
+            if (!UseWaves) foreach (var c in caged) if (!DeadInSave(c)) c.SetActive(true);
             var start = new Vector3[gates.Length];
             for (int i = 0; i < gates.Length; i++) if (gates[i] != null) start[i] = gates[i].position;
             for (float t = 0; t < gateTime; t += Time.deltaTime)
@@ -180,25 +242,28 @@ namespace Reservoir
         /// </summary>
         IEnumerator Waves()
         {
-            for (int i = 1; i < waves.Length; i++)
+            for (int i = 0; i < waves.Length; i++)
             {
                 while (true)
                 {
-                    if (door != null && door.IsOpen) yield break;
+                    if (Escaped || Failed) yield break;
                     float at = waves[i].at * duration;
                     bool due = Elapsed >= at;
-                    bool cleared = Elapsed >= at - maxLead && Time.time - lastReleaseAt >= minWaveGap && AliveReleased <= pullForwardAtAlive;
-                    if (due || cleared) break;
+                    var p = PlayerT;
+                    bool reached = waves[i].atZ != 0f && p != null && p.position.z >= waves[i].atZ;
+                    bool cleared = waves[i].atZ == 0f && Elapsed >= at - maxLead && Time.time - lastReleaseAt >= minWaveGap && AliveReleased <= pullForwardAtAlive;
+                    if (due || reached || (i > 0 && cleared)) break;
                     yield return null;
                 }
-                Release(i, true);
+                if (waves[i].opensGates && !GatesOpen) { Release(i, false); StartCoroutine(OpenGates()); }
+                else Release(i, true);
             }
             foreach (var e in reserve)
             {
                 if (DeadInSave(e) || e.activeSelf) continue;
                 while (true)
                 {
-                    if (door != null && door.IsOpen) yield break;
+                    if (Escaped || Failed) yield break;
                     if (Time.time - lastReleaseAt >= minWaveGap && AliveReleased == 0) break;
                     yield return null;
                 }
@@ -256,7 +321,7 @@ namespace Reservoir
 
         IEnumerator Flood()
         {
-            mission?.SetObjectiveOverride("물이 차오른다 — 출입구가 열릴 때까지 버티십시오.");
+            mission?.SetObjectiveOverride("물이 차오른다 — 서둘러 비상 출입구로!");
             subtitles?.PlayOnce("exit_flood", "물이 차오른다... 놈들이 더 빨라졌어!");
             if (floodSource != null && floodClip != null) { floodSource.clip = floodClip; floodSource.loop = true; floodSource.volume = 0f; floodSource.Play(); }
             if (roarClip != null && gateSource != null) gateSource.PlayOneShot(roarClip);
@@ -334,20 +399,30 @@ namespace Reservoir
         void Update()
         {
             if (!Started) return;
-            Elapsed += Time.deltaTime;
+            if (!Escaped && !Failed) Elapsed += Time.deltaTime;
+            if (!Escaped && !Failed && Elapsed >= duration) StartCoroutine(Fail());
+            // out: the alarm and the water fall silent (the ending plays over a quiet scene)
+            if (Escaped && !silenced) { silenced = true; foreach (var s in new[] { alarmSource, floodSource, burstSource, innerSource }) if (s != null) s.Stop(); }
+            // the exit light swells in as the shutter opens, then breathes a little
+            exitK = Mathf.MoveTowards(exitK, Failed ? 0f : door != null ? Mathf.Clamp01(door.Progress * 1.4f) : 1f, Time.deltaTime * 1.5f);
+            for (int i = 0; i < exitLights.Length; i++) if (exitLights[i] != null) exitLights[i].intensity = exitBase[i] * exitK * (1f + .04f * Mathf.Sin(Time.time * 1.3f + i));
             FloodSurfaceFx();
             if (Flooded && Time.time >= sweepAt) { sweepAt = Time.time + .5f; EmpowerInFlood(); } // late arrivals too
             // red rotating-beacon pulse
             float pulse = .5f + .5f * Mathf.Sin(Time.time * 7f);
-            for (int i = 0; i < alarmLights.Length; i++) if (alarmLights[i] != null) alarmLights[i].intensity = alarmBase[i] * (door != null && door.IsOpen ? .6f : pulse);
+            for (int i = 0; i < alarmLights.Length; i++) if (alarmLights[i] != null) alarmLights[i].intensity = alarmBase[i] * pulse;
             if (countdownText != null)
             {
-                if (door != null && door.IsOpen) { countdownText.text = "EXIT OPEN"; countdownText.color = new Color(.5f, 1f, .6f, .95f); }
+                if (Escaped) countdownText.gameObject.SetActive(false);
+                else if (Failed) { countdownText.text = "출입구 잠김"; countdownText.color = new Color(1f, .25f, .2f, .95f); }
+                else if (Elapsed < announceTime && !string.IsNullOrEmpty(announce)) { countdownText.text = announce; countdownText.color = new Color(1f, .3f, .22f, (Time.time * 2.5f) % 1f < .6f ? .98f : .55f); }
                 else
                 {
                     int s = Mathf.CeilToInt(Remaining);
-                    countdownText.text = $"EXIT UNLOCK  {s / 60:00}:{s % 60:00}";
-                    countdownText.alpha = Flooded && (Time.time * 2f) % 1f < .5f ? .55f : .95f;
+                    countdownText.text = $"탈출 제한시간  {s / 60:00}:{s % 60:00}";
+                    bool hurry = Remaining <= 15f;
+                    countdownText.color = hurry ? new Color(1f, .3f, .22f) : new Color(1f, .85f, .6f);
+                    countdownText.alpha = (hurry || Flooded) && (Time.time * 2f) % 1f < .5f ? .55f : .95f;
                 }
             }
         }

@@ -309,8 +309,8 @@ namespace Reservoir.Editor
             var hudRoot = Object.FindAnyObjectByType<BodycamHud>(FindObjectsInactive.Include);
             if (hudRoot == null) return null;
             var old = hudRoot.transform.Find("ExitCountdown"); if (old != null) Object.DestroyImmediate(old.gameObject);
-            var t = BodycamHudBuilder.Txt("ExitCountdown", hudRoot.transform, new Vector2(.5f, 1f), new Vector2(0, -64), new Vector2(700, 56), "EXIT UNLOCK  01:00", 40, BodycamHud.Amber, TextAlignmentOptions.Top, false);
-            t.characterSpacing = 4; t.gameObject.SetActive(false);
+            var t = BodycamHudBuilder.Txt("ExitCountdown", hudRoot.transform, new Vector2(.5f, 1f), new Vector2(0, -64), new Vector2(700, 56), "탈출 제한시간  01:00", 40, BodycamHud.Amber, TextAlignmentOptions.Top, true);
+            t.fontStyle = FontStyles.Bold; t.characterSpacing = 2; t.gameObject.SetActive(false);   // Korean font: the countdown/announce text is Korean
             var seq = Object.FindAnyObjectByType<ExitSequence>(FindObjectsInactive.Include);
             if (seq != null) { seq.countdownText = t; EditorUtility.SetDirty(seq); }
             return t;

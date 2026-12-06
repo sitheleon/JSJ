@@ -25,6 +25,9 @@ namespace Reservoir
         [SerializeField, Min(.1f)] private float repathInterval = .2f;
         [SerializeField, Min(0f), Tooltip("Seconds before the dead enemy is removed; 0 keeps the corpse.")] private float deathCleanupDelay = 1f;
         [SerializeField] private LayerMask lineOfSightMask = Physics.DefaultRaycastLayers;
+        [Header("Lunge")]
+        [SerializeField, Min(0f), Tooltip("Chasing with the player in sight and closer than this: it rushes the last metres (0 = off).")] private float lungeRange = 5.5f;
+        [SerializeField, Min(1f)] private float lungeSpeedMul = 1.55f;
         [Header("Chemlight lure")]
         [SerializeField, Min(0f), Tooltip("Idle enemies within this range of a landed chemlight (in sight of it, or within lureHearRange) walk to it.")] private float lureRange = 14f;
         [SerializeField, Min(0f), Tooltip("Within this range the stick draws the enemy even without line of sight (it heard it land).")] private float lureHearRange = 6f;
@@ -57,6 +60,8 @@ namespace Reservoir
         public float DetectionRange => detectionRange;
         public float AttackRange => attackRange;
         public bool IsInWater => waterZoneCount > 0;
+        /// <summary>Rushing the player over the last metres of a chase.</summary>
+        public bool Lunging { get; private set; }
         public float LastSeenAt => lastSeenAt;
         public bool IsHunting => state == EnemyState.Chase || state == EnemyState.Attack;
         public bool Empowered { get; private set; }
@@ -282,6 +287,9 @@ namespace Reservoir
                 return;
             }
 
+            bool lunge = lungeRange > 0f && distance < lungeRange && Time.time - lastSeenAt < .3f;
+            if (lunge != Lunging) { Lunging = lunge; agent.speed = (waterZoneCount > 0 ? waterSpeed : landSpeed) * (lunge ? lungeSpeedMul : 1f); }
+
             agent.isStopped = false;
             SetPlayerDestination();
         }
@@ -357,6 +365,7 @@ namespace Reservoir
         private void ChangeState(EnemyState next)
         {
             if (state == next) return;
+            if (Lunging && next != EnemyState.Chase) { Lunging = false; if (agent != null && agent.enabled) agent.speed = waterZoneCount > 0 ? waterSpeed : landSpeed; }
             state = next;
             Debug.Log($"[{name}] State: {state}", this);
         }
@@ -365,7 +374,7 @@ namespace Reservoir
         {
             if (zone == null || state == EnemyState.Dead) return;
             waterZoneCount = Mathf.Max(0, waterZoneCount + (inside ? 1 : -1));
-            if (agent != null && agent.enabled) agent.speed = waterZoneCount > 0 ? waterSpeed : landSpeed;
+            if (agent != null && agent.enabled) agent.speed = (waterZoneCount > 0 ? waterSpeed : landSpeed) * (Lunging ? lungeSpeedMul : 1f);
         }
 
         private void OnDeath()

@@ -1,0 +1,1 @@
+var n = UnityEngine.GameObject.Find("LastIncidentNote"); return n == null ? "missing" : "b3 note " + n.GetComponent<Reservoir.CaseNote>()?.noteId + " col " + (n.GetComponent<UnityEngine.BoxCollider>() != null);

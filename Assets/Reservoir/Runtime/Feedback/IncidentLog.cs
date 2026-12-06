@@ -7,8 +7,8 @@ using UnityEngine.UI;
 namespace Reservoir
 {
     /// <summary>
-    /// 사건일지 — the officer's case notes. Entries unlock as the story zones fire (incident sites, floors, first
-    /// sighting); a HUD line announces each new one. [J] opens / closes the log (the game pauses while it is open).
+    /// 사건일지 — the officer's case notes. Entries unlock when the case note at each site is picked up ([E], <see cref="CaseNote"/>;
+    /// the sighting entry unlocks on first contact); a HUD line announces each new one. [J] opens / closes the log (the game pauses while it is open).
     /// Unlock state comes from the saved subtitle ids, so a loaded game shows the same log.
     /// </summary>
     [DisallowMultipleComponent]
@@ -24,20 +24,16 @@ namespace Reservoir
         {
             new Entry(null, "출동 — 단수 및 실종 신고",
                 "관리사무소 신고. 아파트 한 동 전체 3일째 단수.\n같은 동 주민 실종 신고 4건. 마지막 목격 장소는 모두 지하.\n관리실 요청: 지하 급수시설부터 확인 바람. 단독 출동, 바디캠 녹화 중."),
-            new Entry("incident1_0", "사건 1 — 지하 1층, 물 소리",
-                "단수라면서 지하 곳곳에서 물 흐르는 소리가 난다. 바닥에 물이 고여 있다.\n물속에서는 걸음이 무거워지고, 이상하게 목이 빨리 탄다."),
-            new Entry("incident2_0", "사건 2 — 물 위를 걷는 사람",
-                "주민 목격 진술: \"물 위를 아주 빠르게 지나다니는 사람을 봤다.\"\n현장에서 손전등 발견 — 실종자 소지품으로 추정."),
+            new Entry("note_incident1", "사건노트 1 — 단수와 실종",
+                "최근 들어 동일한 세대에서 단수 신고가 반복적으로 접수되고 있다. 급수 시설을 확인한 결과, 현재까지 특별한 이상은 발견되지 않았다. 물이 나오지 않는 현상도 일정 시간이 지나면 자연스럽게 정상화되고 있어 정확한 원인을 파악하기 어려운 상황이다.\n그런데 이상한 점이 있다. 단수 신고가 접수되기 시작한 시점부터 몇몇 주민들이 하나둘씩 사라지고 있다. 단순한 우연이라고 보기에는 실종되는 주민들의 수가 점점 늘어나고 있다.\n도대체 물 공급에 무슨 문제가 있는 걸까? 주민들의 실종과도 관련이 있는 걸까?"),
+            new Entry("note_incident2", "사건노트 2 — 물 위의 무언가",
+                "지하 저수조를 확인하던 중 물 위로 무언가 지나가는 것을 목격했다. 처음에는 사람인 줄 알았다. 실종된 주민 중 한 명일지도 모른다는 생각에 뒤쫓아가 보았지만, 움직임이 이상하다.\n분명 물 위를 걷고 있었는데 발소리가 너무 빠르다. 사람이 내는 소리라고 보기 어려울 정도였다. 그런데 물 밖으로 나오자 움직임이 눈에 띄게 느려졌다.\n물속에서만 빨라지는 건가? 아직 정확히 확인하지 못했다. 저것이 정말 실종된 주민들인지, 아니면 전혀 <color=#E0574A>다른 무언가인지..</color>"),
             new Entry("enemy", "목격 — 젖은 사람 형체",
                 "사람의 형체. 말이 통하지 않고 곧장 달려든다.\n물에 들어가면 훨씬 빨라진다. 가능하면 물 밖에서 상대할 것."),
-            new Entry("incident3_0", "사건 3 — 오염된 물",
-                "단수 문제는 이미 해결되어 있었다. 그런데 물 색이 탁하고 냄새가 난다.\n주민들이 이 물을 마신 건가? 실종과 관계가 있을 수 있다."),
-            new Entry("incident4_0", "사건 4 — 임시 저류실의 시신",
-                "신원 미상 시신 1구. 입에서 물이 계속 흘러나온다.\n사람인지 아닌지 판단 불가. 원인은 물로 추정 — 급수를 끊어야 한다."),
-            new Entry("b2_arrive_0", "지하 2층 — 급수 제어실",
-                "제어실 확인. 밸브 2개를 잠근 뒤 메인 펌프를 정지하면\n오염수 공급을 막을 수 있다. 주변에 놈들이 많다."),
-            new Entry("b3_arrive_0", "지하 3층 — 기둥 홀",
-                "기둥 뒤에 무언가가 숨어 있다. 홀 끝에 비상 출입구.\n출입구는 비밀번호로 잠겨 있다. 기둥에 빨간 스프레이로 숫자가 적혀 있다."),
+            new Entry("note_incident3", "사건노트 3 — 오염된 물",
+                "확인 결과, 단수 문제 자체는 해결된 것으로 보인다. 급수 시설도 정상적으로 작동하고 있다. 하지만 이상한 점을 발견했다.\n저수조의 물 색깔이 평소와 다르다. 바닥에는 정체를 알 수 없는 침전물이 쌓여 있고, 물에서는 심한 악취가 난다. 급수 시설이 정상적으로 작동한다는 건 오히려 더 큰 문제다. 오염된 물이 이미 각 세대로 공급되고 있었을 가능성이 있다.\n지하에서 발견한 그것들... 정말 실종된 주민들이 맞는 걸까? 혹시 오염된 물을 마신 사람들이 저렇게 변한 건 아닐까.\n더 이상 여기에 머물러서는 안 된다. <color=#E0574A>급수 시설을 차단해야 한다.</color>"),
+            new Entry("note_b3_arrive", "사건노트 4 — 마지막 기록",
+                "혹시 이 기록을 발견했다면 아직 늦지 않았을지도 모른다.\n탈출문 비밀번호는 <color=#E0574A><b>7392</b></color>.\n저것들이 밖으로 나가게 해서는 절대 안 된다. 급수 시설을 차단했다면 이제 남은 건 탈출뿐이다.\n문이 열리면 반드시 1분 안에 빠져나가야 한다. 시간이 지나면 문은 자동으로 다시 닫힌다. 한 번 닫히면 다시 열 수 없을지도 모른다.\n무슨 일이 있어도 저것들을 밖으로 내보내서는 안 된다. 부디... 늦지 않기를."),
         };
 
         public static IncidentLog Current { get; private set; }

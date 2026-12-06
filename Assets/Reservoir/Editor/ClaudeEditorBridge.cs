@@ -75,6 +75,13 @@ namespace Reservoir.Editor
                 case "gunrenderers": return PistolViewModelPass.CameraRenderers();
                 case "gunwhat": return PistolViewModelPass.WhatAt();
                 case "gunside": return PistolViewModelPass.SideShots();
+                case "fpsgun": return FpsPistolPass.Apply();
+                case "valvemodel": return ValveModelPass.Apply();
+                case "playtest2": return TorchWallPass.Apply();
+                case "b2redesign": return FloorLayoutPass.B2Redesign();
+                case "b2shots": return FloorLayoutPass.B2Shots();
+                case "b3redesign": return FloorLayoutPass.B3Redesign();
+                case "b3shots": return FloorLayoutPass.B3Shots(false) + " / " + FloorLayoutPass.B3Shots(true);
                 case "gunplay": return PistolPlayShots.Start();
                 case "gunfx": return WeaponFxPass.Apply();
                 case "gunfxplay": return WeaponFxPlayShots.Start();
@@ -99,6 +106,7 @@ namespace Reservoir.Editor
                 case "debugprobe": return DebugMenuProbe.Start();
                 case "water": return WaterRealismPass.Apply();
                 case "watershots": return WaterRealismPass.Shots();
+                case "fear": return FloorLayoutPass.ApplyFear();
                 case "playtests": return BridgeTestRun.Run(null);
                 case "playtests_water": return BridgeTestRun.Run("WaterRatesMovement|OverlappingWaterZones");
                 case "crosshair": return CrosshairPass.Apply();
@@ -107,6 +115,7 @@ namespace Reservoir.Editor
                 case "applybks": return BacchusPass.Apply();
                 case "bksshots": return BacchusPass.Shots();
                 case "layoutdump": return LayoutProbe.Dump();
+                case "casenotes": return FloorLayoutPass.ApplyCaseNotes();
                 case "apply21": return FloorLayoutPass.Apply();
                 case "shots21": return FloorLayoutPass.Shots();
                 case "revert21": return FloorLayoutPass.Revert();

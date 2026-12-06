@@ -1,0 +1,2 @@
+var t = System.Type.GetType("Reservoir.CaseNote, Reservoir.Runtime"); var m = System.Type.GetType("Reservoir.Editor.FloorLayoutPass, Assembly-CSharp-Editor") ?? System.AppDomain.CurrentDomain.GetAssemblies().Select(a => a.GetType("Reservoir.Editor.FloorLayoutPass")).FirstOrDefault(x => x != null);
+return "CaseNote " + (t != null) + " ApplyCaseNotes " + (m?.GetMethod("ApplyCaseNotes") != null) + " compiling " + UnityEditor.EditorApplication.isCompiling;
