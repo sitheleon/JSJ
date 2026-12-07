@@ -83,7 +83,7 @@ namespace Reservoir.Editor
             // 2) B2 arch corridor (14 m straight): it comes down whichever end you look at
             var charge = Event("b2_charge", ScareEvent.Kind.Charge, b2.W(1515, 550), new Vector3(1.2f, 3f, 2.6f), stings[2], shrieks[1], true, 12);
             charge.phantom = Phantom("charge"); charge.figureFrom = Ground(b2.W(1675, 550)); charge.figureTo = Ground(b2.W(1360, 550));
-            charge.figureParam = 9.5f; charge.viewDistance = 18f;
+            charge.figureParam = 15f; charge.viewDistance = 18f;
 
             // 3) halfway down the B1→B2 stair: the flashlight dies and it breathes behind (above) you
             var torch = Event("stair_torch", ScareEvent.Kind.TorchDeath, new Vector3(StairB1.center.x, -2.6f, StairB1.center.y + 1f), new Vector3(StairB1.width, 3f, 1.2f), stings[0], FeedbackSounds.CloseBreath(), true, 9);

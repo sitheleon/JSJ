@@ -14,6 +14,9 @@ namespace Reservoir.Editor
     {
         static AudioClip S(string name, float[] data, bool loop = false) => SoundSynth.Save(Folder, name, data, loop);
 
+        /// <summary>Rewrites only amb_ventilation (the fan used to tick ~12×/s, heard as a machine-gun rattle).</summary>
+        public static string RegenerateVentilation() { var c = S("amb_ventilation", Vent(), true); return c != null ? "amb_ventilation " + c.length.ToString("F1") + " s" : "failed"; }
+
         public static string Apply()
         {
             if (!AssetDatabase.IsValidFolder(Folder)) AssetDatabase.CreateFolder("Assets/_Game", "Audio");

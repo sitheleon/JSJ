@@ -185,6 +185,7 @@ namespace Reservoir.Editor
             if (interactor != null) { var so = new SerializedObject(interactor); so.FindProperty("interactionDistance").floatValue = 3f; so.ApplyModifiedPropertiesWithoutUndo(); }
             EditorUtility.SetDirty(fp);
             log.AppendLine($"4) flashlight on a crate at {t.position:F1}, switched-on beam (spot 9, cone), 0.75 m pick box, interact 3 m, hint");
+            log.AppendLine("4b) " + TorchWallPass.MountTorch());
         }
 
         static Mesh ConeMesh()
@@ -397,7 +398,7 @@ namespace Reservoir.Editor
             {
                 ("B1_Start", b1, 450, 590, 1300, 1352), ("B1_Alley", b1, 499, 543, 1150, 1205), ("B1_EastB", b1, 590, 700, 682, 728),
                 ("B1_Long", b1, 1150, 1235, 288, 359), ("B1_Inc3", b1, 990, 1080, 505, 562),
-                ("B2_Start", b2, 980, 1103, 1240, 1300), ("B2_L1", b2, 620, 780, 887, 948), ("B2_LB", b2, 700, 900, 1127, 1198), ("B2_R3", b2, 1240, 1380, 700, 803),
+                // B2 pools: replaced by the B2 redesign flood (FloorLayoutB2Redesign.B2Water)
                 ("B3_HallS", b3, NarrowW + 8, NarrowE - 8, 1150, 1240), ("B3_HallM", b3, NarrowW + 8, NarrowE - 8, 545, 640),
             };
             int made = 0;

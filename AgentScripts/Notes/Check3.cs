@@ -1,0 +1,1 @@
+return "compiling " + UnityEditor.EditorApplication.isCompiling + " rushField " + (typeof(Reservoir.JumpScare).GetField("rush") != null) + " minStep " + (typeof(Reservoir.EnemyVoice).GetField("minStepInterval") != null);

@@ -153,7 +153,7 @@ namespace Reservoir
             float speed = 0f;
             if (movement != null && movement.TryGetComponent<CharacterController>(out var cc)) { var v = cc.velocity; v.y = 0; speed = v.magnitude; }
             bool dead = health != null && health.IsDead;
-            float target = dead ? 0f : 68f + (1f - healthRatio) * 62f + (dry ? 14f : 0f) + Mathf.Clamp01((speed - 4.2f) / 2.5f) * 38f + Mathf.Clamp01(speed / 4f) * 10f;
+            float target = dead ? 0f : 68f + (1f - healthRatio) * 62f + (dry ? 14f : 0f) + Mathf.Clamp01((speed - 4.2f) / 2.5f) * 38f + Mathf.Clamp01(speed / 4f) * 10f + FearDirector.Fear * 52f;
             heartRate = Mathf.MoveTowards(heartRate, target, Time.deltaTime * (dead ? 60f : 12f));
             heartPhase += Time.deltaTime * heartRate / 60f;
             if (heartText != null) heartText.text = dead ? "HR  ---" : "HR  " + Mathf.RoundToInt(heartRate).ToString("D3") + " bpm";
@@ -172,7 +172,7 @@ namespace Reservoir
                 reloadText.color = (reloading || blink) ? Amber : Dim;
             }
 
-            stress = Mathf.MoveTowards(stress, dead ? 1f : Mathf.Max(Mathf.InverseLerp(.45f, .1f, healthRatio), dry ? .55f : 0f), Time.deltaTime * .8f);
+            stress = Mathf.MoveTowards(stress, dead ? 1f : Mathf.Max(Mathf.Max(Mathf.InverseLerp(.45f, .1f, healthRatio), dry ? .55f : 0f), FearDirector.Fear * .6f), Time.deltaTime * .8f);
             if (stressVolume != null) stressVolume.weight = stress * (dead ? 1f : .85f + .15f * Mathf.Sin(heartPhase * Mathf.PI * 2f));
         }
 

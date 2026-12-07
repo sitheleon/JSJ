@@ -124,11 +124,12 @@ namespace Reservoir
             // Breath: sprinting or badly hurt; heartbeat: low health or thirst, tempo from the HUD heart rate.
             float hp = health != null && health.MaxHealth > 0 ? (float)health.CurrentHealth / health.MaxHealth : 1f;
             float exertion = Mathf.Clamp01((speed - controller.WalkSpeed) / Mathf.Max(.1f, controller.SprintSpeed - controller.WalkSpeed));
-            float breathTarget = dead ? 0 : Mathf.Max(unease * .16f, Mathf.Max(exertion * .5f, Mathf.InverseLerp(.45f, .15f, hp) * .45f));
+            float fear = Mathf.Max(unease, FearDirector.Fear);
+            float breathTarget = dead ? 0 : Mathf.Max(fear * .5f, Mathf.Max(exertion * .5f, Mathf.InverseLerp(.45f, .15f, hp) * .45f));
             breathVol = Mathf.MoveTowards(breathVol, breathTarget, Time.deltaTime * (breathTarget > breathVol ? .35f : .15f));
             if (breathLoop != null) { breathLoop.volume = breathVol * GameSettings.Sfx; breathLoop.pitch = 1f + exertion * .18f; }
 
-            float heartTarget = dead ? 0 : Mathf.Max(unease * .055f, Mathf.InverseLerp(.4f, .12f, hp) * .8f);
+            float heartTarget = dead ? 0 : Mathf.Max(fear * .75f, Mathf.InverseLerp(.4f, .12f, hp) * .8f);
             heartVol = Mathf.MoveTowards(heartVol, heartTarget, Time.deltaTime * .4f);
             if (heartLoop != null)
             {

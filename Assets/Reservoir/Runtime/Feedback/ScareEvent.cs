@@ -141,7 +141,7 @@ namespace Reservoir
             Fire();
             // it notices you noticing: a beat, then it steps away out of the light
             yield return new WaitForSeconds(.12f);
-            Play(sting, figureFrom + Vector3.up * 1.2f, .55f);
+            Play(sting, figureFrom + Vector3.up * 1.2f, .95f);
             Play(payoff, figureFrom + Vector3.up * .2f, .9f);
             Face(figureTo - figureFrom);
             SetSpeed(5f);
@@ -184,7 +184,7 @@ namespace Reservoir
                 {
                     var target = player != null ? player.transform.position : end;
                     var to = target - pos; to.y = 0f;
-                    if (to.magnitude < 1.5f) break;
+                    if (to.magnitude < 1f) break;
                     pos += to.normalized * Mathf.Min(to.magnitude, speed * Time.deltaTime);
                     pos.y = from.y;
                     phantom.transform.position = pos;
@@ -195,7 +195,8 @@ namespace Reservoir
                 // the face is right there — then it is not
                 Play(payoff, Eye + (view != null ? view.transform.forward : Vector3.forward) * .8f, 1f);
                 var cam = player != null ? player.GetComponentInParent<BodycamCamera>() : null;
-                if (cam != null) cam.Kick(new Vector3(0f, -.03f, -.06f), new Vector3(-6f, Random.Range(-4f, 4f), Random.Range(-5f, 5f)));
+                if (cam != null) cam.Kick(new Vector3(0f, -.04f, -.09f), new Vector3(-9f, Random.Range(-6f, 6f), Random.Range(-8f, 8f)));
+                FindAnyObjectByType<BodycamOverlay>()?.Glitch(.35f);
                 SetLights(.9f);
                 yield return new WaitForSeconds(.07f);
                 phantom.SetActive(false);

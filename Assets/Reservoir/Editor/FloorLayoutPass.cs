@@ -352,7 +352,7 @@ namespace Reservoir.Editor
             // B1 pillar room + incident 2 room
             Pillar(b1, 715, 1065, .6f); Pillar(b1, 790, 668, .5f); Pillar(b1, 852, 740, .5f);
             // B2 valve 1 room, pillar pool
-            Pillar(b2, 322, 1195, .6f); Pillar(b2, 1355, 1250, .8f); Pillar(b2, 1468, 1250, .8f);
+            Pillar(b2, 457.5f, 921.5f, 1.4f); Pillar(b2, 1207.5f, 1028.75f, .9f); Pillar(b2, 1282.5f, 1028.75f, .9f);   // B2 redesign (FloorLayoutB2Redesign.cs); B2Rects below are the pre-redesign layout
             // B3 hall: 5 rows x 2
             foreach (float py in new[] { 345f, 520f, 690f, 880f, 1105f })
                 foreach (float px in new[] { 870f, 1035f })

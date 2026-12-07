@@ -15,9 +15,11 @@ namespace Reservoir
         public AudioClip[] idle, alert, steps;
         public AudioClip death;
         public float stride = .85f;
+        [Tooltip("Shortest time between two footfalls. A sprinting resident covers several strides a second; without this the steps run together into a machine-gun rattle.")]
+        public float minStepInterval = .28f;
         public Vector2 idleGap = new Vector2(4f, 10f);
 
-        float nextIdle, travelled;
+        float nextIdle, travelled, lastStep;
         EnemyState lastState;
         bool dead;
         Vector3 lastPos;
@@ -49,9 +51,9 @@ namespace Reservoir
 
             var p = transform.position; var d = p - lastPos; d.y = 0; lastPos = p;
             travelled += d.magnitude;
-            if (travelled > stride && feet != null && steps != null && steps.Length > 0)
+            if (travelled > stride && Time.time - lastStep >= minStepInterval && feet != null && steps != null && steps.Length > 0)
             {
-                travelled = 0;
+                travelled = 0; lastStep = Time.time;
                 feet.pitch = Random.Range(.88f, 1.08f);
                 feet.PlayOneShot(steps[Random.Range(0, steps.Length)], ai.IsInWater ? .9f : .6f);
             }

@@ -40,6 +40,8 @@ namespace Reservoir
         void OnEnable() { if (health != null) health.Damaged += OnDamaged; }
         void OnDisable() { if (health != null) health.Damaged -= OnDamaged; }
         void OnDamaged(int amount) => glitchUntil = Time.unscaledTime + .22f;
+        /// <summary>Drops the recording into a signal glitch for <paramref name="seconds"/> (FearDirector).</summary>
+        public void Glitch(float seconds) => glitchUntil = Mathf.Max(glitchUntil, Time.unscaledTime + seconds);
 
         void Update()
         {

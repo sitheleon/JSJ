@@ -43,12 +43,32 @@ namespace Reservoir
             StartCoroutine(Open(1f, 0f));
         }
         /// <summary>Starts a slow opening: the shutter creeps up over <paramref name="seconds"/>, passable only at the end.</summary>
-        public bool BeginTimedOpen(float seconds)
+        public bool BeginTimedOpen(float seconds, float crawl = .78f)
         {
             if (opening || IsOpen || mission == null || !mission.CanEscape) return false;
             opening = true;
-            StartCoroutine(Open(seconds, .78f));
+            StartCoroutine(Open(seconds, crawl));
             return true;
+        }
+        /// <summary>Final exit timed out: the shutter drops shut and stays locked.</summary>
+        public void SlamShut()
+        {
+            StopAllCoroutines();
+            opening = false; IsOpen = false; Progress = 0f;
+            StartCoroutine(Drop());
+        }
+        private IEnumerator Drop()
+        {
+            if (blocker != null) blocker.enabled = true;
+            if (obstacle != null) obstacle.enabled = true;
+            Vector3 from = door != null ? door.localPosition : Vector3.zero;
+            for (float t = 0; t < .35f && door != null; t += Time.deltaTime)
+            {
+                door.localPosition = Vector3.Lerp(from, closedPosition, (t / .35f) * (t / .35f));
+                yield return null;
+            }
+            if (door != null) door.localPosition = closedPosition;
+            if (statusText != null) { statusText.text = "LOCKED"; statusText.color = new Color(1f, .2f, .15f); }
         }
         /// <param name="crawl">Fraction of the lift spent creeping (first 95 % of the time), so it is clearly not open yet.</param>
         private IEnumerator Open(float seconds, float crawl)

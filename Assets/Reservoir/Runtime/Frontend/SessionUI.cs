@@ -32,11 +32,20 @@ public sealed class SessionUI:MonoBehaviour {
  void Select(UnityEngine.UI.Selectable element){if(EventSystem.current!=null&&element!=null&&element.IsInteractable())EventSystem.current.SetSelectedGameObject(element.gameObject);}
  public void RefreshContinue(){if(continueGame==null)return;continueGame.interactable=SaveManager.HasValidSave;if(SaveManager.Exists&&!continueGame.interactable&&SaveManager.TryRead(out _,out var error)==false)Notify(error);}
  public void ShowState(ReservoirGameState state){
+  if(TryGetComponent(out NewsEnding playingNews))playingNews.Stop();
   if(state==ReservoirGameState.GameOver||state==ReservoirGameState.Ending||state==ReservoirGameState.MainMenu)notice.transform.parent.gameObject.SetActive(false);if(fade!=null)StopCoroutine(fade);foreach(var panel in new[]{main,pause,settings,gameOver,ending,overwrite,loading})if(panel!=null)panel.SetActive(false);
   switch(state){case ReservoirGameState.MainMenu:main.SetActive(true);RefreshContinue();Select(newGame);break;
    case ReservoirGameState.Paused:pause.SetActive(true);Select(resume);break;
    case ReservoirGameState.GameOver:gameOver.SetActive(true);fade=StartCoroutine(Fade(deathFade,retry));break;
-   case ReservoirGameState.Ending:ending.SetActive(true);fade=StartCoroutine(Fade(endingFade,endingMain));break;}
+   case ReservoirGameState.Ending:if(NewsEnding.Enabled)fade=StartCoroutine(NewsThenEnding());else{ending.SetActive(true);fade=StartCoroutine(Fade(endingFade,endingMain));}break;}
+ }
+ /// <summary>Escape: white-out, bodycam off, the news bulletin (NewsEnding) — then the ending card.</summary>
+ IEnumerator NewsThenEnding(){
+  if(!TryGetComponent(out NewsEnding news))news=gameObject.AddComponent<NewsEnding>();
+  TMP_FontAsset font=null;foreach(var t in ending.GetComponentsInChildren<TMP_Text>(true))if(t.name=="EndingText"){font=t.font;break;}
+  if(font==null)font=newGame.GetComponentInChildren<TMP_Text>(true).font;
+  yield return news.Play(font);
+  ending.SetActive(true);yield return Fade(endingFade,endingMain);
  }
  IEnumerator Fade(CanvasGroup group,UnityEngine.UI.Selectable select){group.alpha=0;group.interactable=false;for(float t=0;t<.8f;t+=Time.unscaledDeltaTime){group.alpha=Mathf.Clamp01(t/.8f);yield return null;}group.alpha=1;group.interactable=true;Select(select);fade=null;}
  public void ShowLoading(){foreach(var panel in new[]{main,pause,settings,gameOver,ending,overwrite})if(panel!=null)panel.SetActive(false);loading.SetActive(true);}

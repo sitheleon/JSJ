@@ -1,0 +1,13 @@
+using System.Linq; using UnityEngine; using Reservoir;
+var gsm = GameStateManager.Instance; if (gsm != null) gsm.SetState(ReservoirGameState.Playing);
+var player = Object.FindAnyObjectByType<PlayerInteractor>(); var fpc = player.GetComponent<ReservoirFirstPersonController>();
+var hp = player.GetComponent<PlayerHealth>(); hp.Invulnerable = true;
+var note = Object.FindObjectsByType<CaseNote>().First(n => n.noteId == "incident2");
+var read = -note.transform.forward; read.y = 0; read.Normalize();
+var cc = player.GetComponent<CharacterController>(); if (cc) cc.enabled = false;
+player.transform.position = new Vector3(note.transform.position.x, note.transform.position.y - 1.45f + .05f, note.transform.position.z) + read * 1.3f;
+player.transform.rotation = Quaternion.LookRotation(-read); if (cc) cc.enabled = true;
+var cam = fpc.PlayerCamera; cam.transform.localRotation = Quaternion.Euler(Vector3.SignedAngle(Vector3.forward, Vector3.forward, Vector3.up) + 8f, 0, 0);
+fpc.SetCursorCaptured(true);
+var subs = Object.FindAnyObjectByType<StorySubtitles>();
+return $"state {gsm?.State} captured {fpc.InputCaptured} cam {cam.transform.position:F2} note {note.transform.position:F2} spoken {subs.HasSpoken(note.UnlockKey)} log {IncidentLog.Current?.UnlockedCount}";
