@@ -24,6 +24,7 @@ namespace Reservoir
         public GameObject phantom;
         public Vector3 phantomFrom, phantomTo;
         [Min(.05f)] public float phantomTime = .7f;
+        [Tooltip("Played the moment the figure reaches the end of its rush (phantomTo).")] public AudioClip scream;
         [Header("Burst")]
         public ParticleSystem burst;
         public bool Fired { get; private set; }
@@ -80,6 +81,8 @@ namespace Reservoir
                     SetLights(Mathf.PerlinNoise(Time.time * 22f, 3.1f) > .45f ? .8f : .05f);
                     yield return null;
                 }
+                phantom.transform.position = phantomTo;
+                if (scream != null && source != null) source.PlayOneShot(scream, volume * GameSettings.Sfx);
                 phantom.SetActive(false);
             }
             SetLights(0f);
