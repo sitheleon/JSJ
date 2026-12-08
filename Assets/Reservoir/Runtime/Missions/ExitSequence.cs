@@ -12,7 +12,7 @@ namespace Reservoir
     ///        light pours in; the residents behind the first pillars come straight at the player
     ///  then  the side niches empty in waves — each when its time comes or when the player gets that far up the hall
     ///        (<see cref="HoldWave.atZ"/>); the north niches' barred gates lift for theirs; late ones come from behind
-    ///  50 %  the hall floods: water rises, everyone in it is faster (water speed) and the residents are empowered
+    ///  0 %   the hall floods from the start (floodAt): water rises, everyone in it is faster (water speed) and the residents are empowered
     ///  100 % not out yet: the exit shutter slams down, the light dies — the run is lost (the player dies → retry).
     /// </summary>
     [DisallowMultipleComponent]
@@ -26,7 +26,7 @@ namespace Reservoir
 
         [Header("Timing")]
         [Min(5f)] public float duration = 60f;
-        [Range(.1f, .9f)] public float floodAt = .5f;
+        [Range(0f, .9f), Tooltip("When the hall floods, as a fraction of the run (0 = right away).")] public float floodAt = 0f;
         public float gateDelay = 2f, gateTime = 2.6f, gateLift = 3.6f;
 
         [Header("Cages")]
@@ -68,11 +68,11 @@ namespace Reservoir
         [Header("Flood")]
         public Transform floodSurface;
         public BoxCollider floodZone;
-        public float floodDepth = .6f, floodTime = 12f;
+        public float floodDepth = .6f, floodTime = 30f;   // slow rise: the water is there from the start, deep enough to speed the residents up only ~15 s in
         [Tooltip("Gushing outlets that start before the level rises.")] public ParticleSystem[] floodSources = new ParticleSystem[0];
         [Min(0f)] public float sourceLead = 3f, startBelow = .12f;
         public AudioSource burstSource; public AudioClip burstClip;
-        public float speedMul = 1.3f, damageMul = 1.5f, attackIntervalMul = .7f;
+        public float speedMul = 1.15f, damageMul = 1.25f, attackIntervalMul = .85f;
         public int extraHealth = 3;
 
         [Header("Alarm / audio")]
@@ -321,7 +321,7 @@ namespace Reservoir
 
         IEnumerator Flood()
         {
-            mission?.SetObjectiveOverride("물이 차오른다 — 서둘러 비상 출입구로!");
+            mission?.SetObjectiveOverride("물이 차오른다 — 1분 내로 비상 출입구로 탈출하십시오!");
             subtitles?.PlayOnce("exit_flood", "물이 차오른다... 놈들이 더 빨라졌어!");
             if (floodSource != null && floodClip != null) { floodSource.clip = floodClip; floodSource.loop = true; floodSource.volume = 0f; floodSource.Play(); }
             if (roarClip != null && gateSource != null) gateSource.PlayOneShot(roarClip);

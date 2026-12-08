@@ -276711,7 +276711,7 @@ MonoBehaviour:
   subtitles: {fileID: 7540818396336512298}
   countdownText: {fileID: 595692703}
   duration: 60
-  floodAt: 0.5
+  floodAt: 0
   gateDelay: 2
   gateTime: 2.6
   gateLift: 3.6
@@ -276794,7 +276794,7 @@ MonoBehaviour:
   floodSurface: {fileID: 870496981}
   floodZone: {fileID: 1829653053}
   floodDepth: 0.6
-  floodTime: 12
+  floodTime: 30
   floodSources:
   - {fileID: 2131941699}
   - {fileID: 156242884}
@@ -276806,9 +276806,9 @@ MonoBehaviour:
   startBelow: 0.12
   burstSource: {fileID: 987605975}
   burstClip: {fileID: 8300000, guid: 472ad0994308f624593b246bee772c6d, type: 3}
-  speedMul: 1.3
-  damageMul: 1.5
-  attackIntervalMul: 0.7
+  speedMul: 1.15
+  damageMul: 1.25
+  attackIntervalMul: 0.85
   extraHealth: 3
   alarmLights:
   - {fileID: 518851566}

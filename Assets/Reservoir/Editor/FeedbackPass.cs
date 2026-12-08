@@ -510,7 +510,7 @@ namespace Reservoir.Editor
                 g.SetActive(false);
                 list.Add(ps);
             }
-            seq.floodSources = list.ToArray(); seq.sourceLead = 3f; seq.startBelow = .12f; seq.floodTime = 12f;
+            seq.floodSources = list.ToArray(); seq.sourceLead = 3f; seq.startBelow = .12f; seq.floodTime = 30f;
             if (seq.gateSource != null) { seq.burstSource = seq.gateSource; seq.burstClip = FeedbackSounds.PipeBurst(); }
             var surf = seq.floodSurface; if (surf != null) { surf.gameObject.SetActive(false); EditorUtility.SetDirty(surf.gameObject); }
             EditorUtility.SetDirty(seq);

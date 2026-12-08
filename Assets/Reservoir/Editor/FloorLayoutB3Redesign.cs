@@ -360,7 +360,7 @@ namespace Reservoir.Editor
             }
 
             // the side niches: south pair (x 15.6–20.4 / 35.6–40, z 121–128), north pair behind the barred gates (z 140–147)
-            seq.duration = 60f; seq.floodAt = .5f; seq.exitOpenTime = 2.4f;
+            seq.duration = 60f; seq.floodAt = 0f; seq.exitOpenTime = 2.4f;
             seq.minWaveGap = 3f; seq.hideWait = 1.2f; seq.pullForwardAtAlive = 1; seq.maxLead = 6f;
             ExitSequence.HoldWave W(float at, float atZ, bool gates, string line, params GameObject[] e) =>
                 new ExitSequence.HoldWave { at = at, atZ = atZ, opensGates = gates, line = line, enemies = e.Where(g => g != null).ToArray() };

@@ -14,10 +14,13 @@ namespace Reservoir
         private Coroutine playback;
         public int PlayedCount => spoken.Count;
         public string CurrentLine => label != null ? label.text : "";
+        [Tooltip("Show the lines on screen. Off: the story is read in the case notes; ids are still recorded (incident log, saves).")]
+        public bool showLines = false;
         public void PlayOnce(string id, string line)
         {
             if (!spoken.Add(id)) return;
             Spoken?.Invoke(id);
+            if (!showLines) return;
             pending.Enqueue(line);
             if (playback == null) playback = StartCoroutine(PlayQueue());
         }
