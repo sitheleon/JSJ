@@ -16,7 +16,7 @@ namespace Reservoir.Editor
     /// processed versions go to Assets/_Game/Sound/Processed:
     /// footsteps sliced into single steps (dry + wading), the drink noise-gated, the pickup pitched down, the reload,
     /// breath and death trimmed and levelled. Monster appearance sounds go to alerts / ambushes / scares, the water drips
-    /// to the drip ambiences, the quiet bed under the whole level, BGM 1 to the main menu.
+    /// to the drip ambiences, BGM 1 to the main menu. (No ambient bed since 2026-12-09: see Apply.)
     /// Re-runnable (menu Reservoir/Sound/Apply User Sounds).
     /// </summary>
     public static class UserSoundPass
@@ -119,6 +119,34 @@ namespace Reservoir.Editor
             imp.defaultSampleSettings = st; imp.forceToMono = mono; imp.loadInBackground = load != AudioClipLoadType.DecompressOnLoad; imp.SaveAndReimport();
         }
 
+        /// <summary>Deletes the looping AmbientBed_Audio under the player (see the 2026-12-09 note in Apply).</summary>
+        static string RemoveBedFromOpenScene()
+        {
+            int removed = 0;
+            foreach (var src in Object.FindObjectsByType<AudioSource>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+                if (src != null && (src.gameObject.name == "AmbientBed_Audio" || (src.clip != null && src.clip.name == "ambient_bed")))
+                { Object.DestroyImmediate(src.gameObject); removed++; }
+            return $"ambient bed: removed {removed} source(s)";
+        }
+
+        /// <summary>Bridge "nobed": removes the ambient bed from the final level and deletes its clip. When the final level
+        /// is open with unsaved edits it is not saved (that would save those edits too): the removal waits for the user's save.</summary>
+        public static string RemoveBed()
+        {
+            var active = SceneManager.GetActiveScene();
+            bool isFinal = active.path == FrontendBuilder.FinalPath;
+            if (!isFinal && active.isDirty) return "active scene has unsaved changes; save it first";
+            bool hadEdits = isFinal && active.isDirty;
+            var scene = isFinal ? active : EditorSceneManager.OpenScene(FrontendBuilder.FinalPath, OpenSceneMode.Single);
+            string result = RemoveBedFromOpenScene();
+            EditorSceneManager.MarkSceneDirty(scene);
+            if (hadEdits) result += "; NOT saved (the scene already had unsaved edits)";
+            else EditorSceneManager.SaveScene(scene);
+            const string clip = Out + "/ambient_bed.wav";
+            if (AssetDatabase.LoadAssetAtPath<AudioClip>(clip) != null) { AssetDatabase.DeleteAsset(clip); result += "; deleted " + clip; }
+            return result;
+        }
+
         public static string Apply()
         {
             log.Clear();
@@ -149,12 +177,10 @@ namespace Reservoir.Editor
 
             Import(fBgm, AudioClipLoadType.Streaming, false);
             Import(fDrip, AudioClipLoadType.CompressedInMemory, true);
-            // 2026-12-06: the bed recording has a machine rattle (10 Hz, ~25x louder than the rest) from ~3.7 s to ~12.6 s; keep only the quiet parts either side
-            var bedRaw = Mono(Raw(fBed)); int bedA = (int)(3.55f * SR), bedB = (int)(12.9f * SR);
-            var bedHead = Fade(Cut(bedRaw, 0, bedA), 0f, .06f); var bedTail = Fade(Cut(bedRaw, bedB, bedRaw.Length), .06f, 0f);
-            var bedClip = Save("ambient_bed", bedHead.Concat(bedTail).ToArray(), true);
-            log.AppendLine($"ambient bed: machine rattle cut, {bedRaw.Length / (float)SR:0.00}s → {bedClip.length:0.00}s");
-            AudioClip scream = Raw(fScream), efx = Raw(fEfx), drip = Raw(fDrip), bed = bedClip, bgm = Raw(fBgm);
+            // 2026-12-09: no ambient bed. What was left of the bed recording after the 12-06 rattle cut was ~3 s of near
+            // full-scale clicks and then silence; looped under the player it played a click-clack like a pistol reload
+            // every 5.5 s. amb_room_tone already carries the level's background.
+            AudioClip scream = Raw(fScream), efx = Raw(fEfx), drip = Raw(fDrip), bgm = Raw(fBgm);
 
             // ---- main menu: BGM 1
             var final = FrontendBuilder.FinalPath;
@@ -207,17 +233,7 @@ namespace Reservoir.Editor
                 if (c.clip != null && c.clip.name == "amb_water_drops" && drip != null) { c.clip = drip; EditorUtility.SetDirty(c); n++; }
             log.AppendLine($"drips: {n} ambiences");
 
-            // the quiet bed, everywhere, under everything
-            var player = Object.FindAnyObjectByType<ReservoirFirstPersonController>(FindObjectsInactive.Include);
-            if (player != null && bed != null)
-            {
-                var t = player.transform.Find("AmbientBed_Audio"); if (t != null) Object.DestroyImmediate(t.gameObject);
-                var g = new GameObject("AmbientBed_Audio"); g.transform.SetParent(player.transform, false);
-                var src = g.AddComponent<AudioSource>(); src.clip = bed; src.loop = true; src.playOnAwake = true; src.spatialBlend = 0; src.volume = .14f; src.priority = 40;
-                var mixer = Object.FindObjectsByType<AudioSource>(FindObjectsInactive.Include).Select(a => a.outputAudioMixerGroup).FirstOrDefault(m => m != null && m.name.ToLower().Contains("amb"));
-                if (mixer != null) src.outputAudioMixerGroup = mixer;
-                log.AppendLine("ambient bed: looped under the player at .14" + (mixer != null ? " → " + mixer.name : ""));
-            }
+            log.AppendLine(RemoveBedFromOpenScene());
 
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene);

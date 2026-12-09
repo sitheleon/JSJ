@@ -60,55 +60,143 @@ namespace Reservoir.Editor
             var notes = new GameObject(CaseNoteRoot).transform; notes.SetParent(gp, false);
             Physics.SyncTransforms();
 
-            var dirs = new System.Collections.Generic.Dictionary<string, Vector3>
-            { { "incident1", Vector3.left }, { "incident2", Vector3.forward }, { "incident3", Vector3.back } };
+            // 2026-12-09: the pages lie on the floor of each incident site (dry floor the player walks over, never under
+            // water or under a prop), lit from above and marked by CaseNoteBeacon so the player notices them.
             foreach (var spec in NoteSpecs)
             {
-                var zone = all.FirstOrDefault(t => t.name == "Story_" + spec.id);
+                var zone = all.FirstOrDefault(t => t != null && t.name == "Story_" + spec.id);
                 if (zone == null) { log.AppendLine("missing Story_" + spec.id); continue; }
-                Vector3 c = zone.position, dir = dirs[spec.id];
-                float floorY = Physics.Raycast(c + Vector3.up, Vector3.down, out var g, 6f, ~0, QueryTriggerInteraction.Ignore) ? g.point.y : c.y - 1.5f;
-                if (g.collider != null && g.collider.name.StartsWith("Water")) floorY = c.y - 1.5f;   // flooded room: the floor is under the water box
-                var from = new Vector3(c.x, floorY + 1.45f, c.z);
-                if (!Physics.Raycast(from, dir, out var hit, 12f, ~0, QueryTriggerInteraction.Ignore)) { log.AppendLine(spec.id + ": no wall"); continue; }
-
-                var pos = hit.point + hit.normal * .004f;
-                var rot = Quaternion.LookRotation(-hit.normal) * Quaternion.Euler(0, 0, (spec.seed % 7) - 3f);
-                var note = BuildCaseNote(notes, "CaseNote_" + spec.id, pos, rot, NoteW, NoteH, spec);
-
-                var lg = new GameObject("Light"); lg.transform.SetParent(note.transform, false);
-                lg.transform.position = pos + hit.normal * .8f + Vector3.up * .6f;
-                lg.transform.rotation = Quaternion.LookRotation(pos - lg.transform.position);
-                var l = lg.AddComponent<Light>(); l.type = LightType.Spot; l.spotAngle = 45f; l.color = new Color(1f, .9f, .7f); l.intensity = .8f; l.range = 3f; l.shadows = LightShadows.None;
-                log.AppendLine($"{spec.id}: {pos:F2} on {hit.collider.name}");
+                if (!FloorSpot(zone.position, out var pos, out string why)) { log.AppendLine(spec.id + ": no dry floor (" + why + ")"); continue; }
+                var note = BuildFloorNote(notes, "CaseNote_" + spec.id, pos, NoteW, NoteH, spec, "사건노트");
+                log.AppendLine($"{spec.id}: zone {zone.position:F1} → floor {pos:F2} ({Vector3.ProjectOnPlane(pos - zone.position, Vector3.up).magnitude:0.0} m) {why}");
             }
 
-            // B3: rebuild LastIncidentNote in place with the same page design
-            var last = all.FirstOrDefault(t => t.name == "LastIncidentNote");
-            if (last != null)
+            // B3: the last note, on the corridor floor in front of the wall it used to hang on
+            var last = all.FirstOrDefault(t => t != null && t.name == "LastIncidentNote");
+            var v2 = all.FirstOrDefault(t => t != null && t.name == B3V2Name);
             {
-                var parent = last.parent; var p = last.position; var r = last.rotation; int sibling = last.GetSiblingIndex();
-                Object.DestroyImmediate(last.gameObject);
-                var n = BuildCaseNote(parent, "LastIncidentNote", p, r, .50f, .62f, LastNoteSpec, "마지막 사건노트");
-                n.transform.SetSiblingIndex(sibling);
-                log.AppendLine("b3_arrive: LastIncidentNote rebuilt");
+                // always from the same origin (in front of the wall spot FloorLayoutB3Redesign pins it to, corridor side +x),
+                // with the current page switched off meanwhile so it does not push its own replacement away
+                Vector3 near = NotePos + Vector3.right * .9f;
+                bool restored = last == null;
+                var parent = last != null ? last.parent : v2;
+                if (last != null) { last.gameObject.SetActive(false); Physics.SyncTransforms(); }
+                if (parent == null) log.AppendLine("missing LastIncidentNote and " + B3V2Name);
+                else if (!FloorSpot(near, out var pos, out string why)) { log.AppendLine("b3_arrive: no dry floor (" + why + "), note left as it was"); if (last != null) last.gameObject.SetActive(true); }
+                else
+                {
+                    int sibling = last != null ? last.GetSiblingIndex() : parent.childCount;
+                    if (last != null) Object.DestroyImmediate(last.gameObject);
+                    var n = BuildFloorNote(parent, "LastIncidentNote", pos, .50f, .62f, LastNoteSpec, "마지막 사건노트");
+                    n.transform.SetSiblingIndex(Mathf.Min(sibling, parent.childCount - 1));
+                    var wallLight = all.FirstOrDefault(t => t != null && t.name == "B3_NoteLight");
+                    if (wallLight != null) wallLight.gameObject.SetActive(false);   // it lit the wall the page hung on
+                    log.AppendLine($"b3_arrive: LastIncidentNote{(restored ? " (restored)" : "")} → floor {pos:F2} {why}");
+                }
             }
-            else log.AppendLine("missing LastIncidentNote");
 
             EditorSceneManager.MarkSceneDirty(SceneManager.GetActiveScene());
             EditorSceneManager.SaveScene(SceneManager.GetActiveScene());
             return log.ToString();
         }
 
+        // ================================================================== on the floor
+
+        /// <summary>Standing water: a water box (Water_*) or a WaterZone, except the B3 flood that only rises during the escape (off at start).</summary>
+        static bool IsWater(Collider c) => c != null && c.GetComponentInParent<ExitSequence>() == null
+            && (c.name.StartsWith("Water_") || c.GetComponentInParent<WaterZone>() != null);
+
+        /// <summary>
+        /// Volumes do not block a page: triggers, and colliders whose script handles OnTriggerEnter (StoryZone, ScareEvent,
+        /// JumpScare, MissionZoneTrigger … set isTrigger only in Awake, so in the editor they still look solid).
+        /// </summary>
+        static bool IsVolume(Collider c) => c.isTrigger || c.GetComponents<MonoBehaviour>().Any(m => m != null && !(m is IInteractable)
+            && m.GetType().GetMethod("OnTriggerEnter", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic) != null);
+
+        /// <summary>
+        /// The nearest spot to <paramref name="near"/> (rings out to 3.5 m) where a page can lie: level floor at the same
+        /// height, no water (box or zone), nothing standing on it, head room for the light, on the NavMesh, clear of
+        /// other pickups.
+        /// </summary>
+        static bool FloorSpot(Vector3 near, out Vector3 spot, out string why)
+        {
+            spot = default; why = ""; rejects.Clear();
+            float? floorY = null;
+            foreach (var h in Physics.RaycastAll(near + Vector3.up, Vector3.down, 8f, ~0, QueryTriggerInteraction.Ignore).OrderBy(h => h.distance))
+                if (!IsWater(h.collider) && !IsVolume(h.collider) && h.normal.y > .8f) { floorY = h.point.y; break; }
+            if (floorY == null) { why = "no floor under " + near.ToString("F1"); return false; }
+
+            int rejected = 0;
+            for (float r = 0f; r <= 3.51f; r += .35f)
+            {
+                int steps = r < .01f ? 1 : 14;
+                Vector3 best = default; float bestD = float.MaxValue; bool found = false;
+                for (int k = 0; k < steps; k++)
+                {
+                    float a = (k + r * 1.3f) / steps * Mathf.PI * 2f;
+                    var p = new Vector3(near.x + Mathf.Cos(a) * r, floorY.Value, near.z + Mathf.Sin(a) * r);
+                    if (!GoodFloor(p, floorY.Value, out var at)) { rejected++; continue; }
+                    float d = (at - near).sqrMagnitude; if (d < bestD) { bestD = d; best = at; found = true; }
+                }
+                if (found) { spot = best; why = $"(r {r:0.0} m, {rejected} spots rejected)"; return true; }
+            }
+            why = $"{rejected} spots rejected: " + string.Join(", ", rejects.OrderByDescending(k => k.Value).Take(6).Select(k => k.Key + " x" + k.Value)); return false;
+        }
+
+        static readonly System.Collections.Generic.Dictionary<string, int> rejects = new System.Collections.Generic.Dictionary<string, int>();
+        static bool Reject(string why) { rejects[why] = rejects.TryGetValue(why, out int n) ? n + 1 : 1; return false; }
+
+        static bool GoodFloor(Vector3 p, float floorY, out Vector3 at)
+        {
+            at = p;
+            var hits = Physics.RaycastAll(p + Vector3.up * 1.2f, Vector3.down, 2.4f, ~0, QueryTriggerInteraction.Ignore).Where(h => !IsVolume(h.collider)).OrderBy(h => h.distance).ToArray();
+            if (hits.Length == 0) return Reject("no floor");
+            var hit = hits[0];
+            if (IsWater(hit.collider)) return Reject("water box " + hit.collider.name);
+            if (hit.normal.y < .95f || Mathf.Abs(hit.point.y - floorY) > .2f) return Reject("not level floor: " + hit.collider.name);
+            at = hit.point;
+            foreach (var c in Physics.OverlapSphere(at + Vector3.up * .25f, .45f, ~0, QueryTriggerInteraction.Collide))
+            {
+                if (IsWater(c)) return Reject("water zone " + c.name);
+                if (c.GetComponentInParent<IInteractable>() != null) return Reject("pickup " + c.name);
+            }
+            var block = Physics.OverlapBox(at + Vector3.up * .4f, new Vector3(.4f, .33f, .4f), Quaternion.identity, ~0, QueryTriggerInteraction.Ignore);
+            var solid = block.FirstOrDefault(c => !IsVolume(c));
+            if (solid != null) return Reject("blocked by " + solid.name);
+            if (Physics.RaycastAll(at + Vector3.up * .1f, Vector3.up, 1.9f, ~0, QueryTriggerInteraction.Ignore).Any(h => !IsVolume(h.collider))) return Reject("low ceiling");
+            return UnityEngine.AI.NavMesh.SamplePosition(at, out _, .35f, UnityEngine.AI.NavMesh.AllAreas) || Reject("off navmesh");
+        }
+
+        /// <summary>A page lying face up at <paramref name="pos"/> with a breathing light above it and a <see cref="CaseNoteBeacon"/>.</summary>
+        static GameObject BuildFloorNote(Transform parent, string name, Vector3 pos, float w, float h, NoteSpec spec, string title)
+        {
+            float yaw = (spec.seed * 47) % 360;
+            var rot = Quaternion.LookRotation(Vector3.down, Quaternion.Euler(0, yaw, 0) * Vector3.forward);   // readable side (-forward) up
+            var go = BuildCaseNote(parent, name, pos + Vector3.up * .004f, rot, w, h, spec, title, pinned: false);
+            var col = go.GetComponent<BoxCollider>();   // generous, so a glance down at the page is enough
+            var size = go.GetComponent<MeshFilter>().sharedMesh.bounds.size;
+            col.size = new Vector3(size.x + .2f, size.y + .2f, .14f); col.center = new Vector3(0, 0, -.06f);
+
+            var lg = new GameObject("Light"); lg.transform.SetParent(go.transform, false);
+            lg.transform.position = pos + Vector3.up * 1.8f; lg.transform.rotation = Quaternion.LookRotation(Vector3.down);
+            var l = lg.AddComponent<Light>(); l.type = LightType.Spot; l.spotAngle = 52f; l.innerSpotAngle = 20f;
+            l.color = new Color(1f, .88f, .66f); l.intensity = 1.6f; l.range = 3.2f; l.shadows = LightShadows.None;
+
+            var beacon = go.AddComponent<CaseNoteBeacon>(); beacon.glow = l; beacon.page = go.GetComponent<MeshRenderer>(); beacon.glowIntensity = 1.6f;
+            EditorUtility.SetDirty(go);
+            return go;
+        }
+
         // ================================================================== the page
 
         /// <summary>A pinned notebook page at pos (readable side = -forward, like the sign quads) that [E] picks up.</summary>
-        static GameObject BuildCaseNote(Transform parent, string name, Vector3 pos, Quaternion rot, float w, float h, NoteSpec spec, string title = "사건노트")
+        static GameObject BuildCaseNote(Transform parent, string name, Vector3 pos, Quaternion rot, float w, float h, NoteSpec spec, string title = "사건노트", bool pinned = true)
         {
             if (spec.image != null && AssetImporter.GetAtPath(spec.image) is TextureImporter si) { si.GetSourceTextureWidthAndHeight(out int iw, out int ih); if (iw > 0) h = w * ih / iw; }   // keep the page's own proportions
             var go = new GameObject(name, typeof(MeshFilter), typeof(MeshRenderer)); go.transform.SetParent(parent, false); go.transform.SetPositionAndRotation(pos, rot);
             go.GetComponent<MeshFilter>().sharedMesh = CurledPage(w, h, spec.seed);
             var mr = go.GetComponent<MeshRenderer>(); mr.sharedMaterial = BakeNote(spec, w, h); mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            if (!pinned) { MakeCaseNote(go, spec.id, title, w, h); return go; }
 
             // push pin through the top centre
             var pin = new GameObject("Pin").transform; pin.SetParent(go.transform, false); pin.localPosition = new Vector3(w * .02f, h * .5f - h * .06f, 0);
@@ -185,7 +273,9 @@ namespace Reservoir.Editor
             m.SetFloat("_AlphaClip", 0); m.DisableKeyword("_ALPHATEST_ON");
             m.SetFloat("_Cull", 0);   // the curled corner shows its back
             m.renderQueue = -1;
-            m.DisableKeyword("_EMISSION"); m.SetColor("_EmissionColor", Color.black);
+            // emission map = the page, colour black: CaseNoteBeacon breathes it up through a property block so the page reads in the dark
+            m.EnableKeyword("_EMISSION"); m.SetTexture("_EmissionMap", map); m.SetColor("_EmissionColor", Color.black);
+            m.globalIlluminationFlags = MaterialGlobalIlluminationFlags.RealtimeEmissive;
             EditorUtility.SetDirty(m);
             return m;
         }

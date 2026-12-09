@@ -73,6 +73,8 @@ namespace Reservoir
         [Min(0f)] public float sourceLead = 3f, startBelow = .12f;
         public AudioSource burstSource; public AudioClip burstClip;
         public float speedMul = 1.15f, damageMul = 1.25f, attackIntervalMul = .85f;
+        [Tooltip("Residents in the flood move at most this fast in water (m/s, 0 = no cap). A sprinting player wades at 7 x 0.6 = 4.2 m/s.")]
+        [Min(0f)] public float floodWaterSpeedCap = 0f;
         public int extraHealth = 3;
 
         [Header("Alarm / audio")]
@@ -365,7 +367,7 @@ namespace Reservoir
             {
                 if (ai == null || empowered.Contains(ai) || ai.State == EnemyState.Dead || !b.Contains(ai.transform.position)) continue;
                 empowered.Add(ai);
-                ai.Empower(speedMul, damageMul, attackIntervalMul);
+                ai.Empower(speedMul, damageMul, attackIntervalMul, floodWaterSpeedCap);
                 if (ai.TryGetComponent(out EnemyHealth h)) h.Empower(extraHealth);
                 ai.Alert(Time.time);
             }

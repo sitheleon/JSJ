@@ -43,6 +43,11 @@ namespace Reservoir.Editor
             switch (cmd)
             {
                 case "ping": return "pong " + SceneManager.GetActiveScene().path;
+                case "nobed": return UserSoundPass.RemoveBed();
+                case "dirty": { var s = SceneManager.GetActiveScene(); return s.path + " dirty " + s.isDirty; }
+                case "noteplay": return CaseNoteProbe.Start();
+                case "exitdump": return ExitTuning.Dump();
+                case "exiteasy": return ExitTuning.Ease();
                 case "refresh": AssetDatabase.Refresh(); return "refresh requested";
                 case "apply13": return SewerEnvironmentPass.Apply();
                 case "remove13": return SewerEnvironmentPass.Remove();

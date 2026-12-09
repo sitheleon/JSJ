@@ -71,11 +71,13 @@ namespace Reservoir
         public float LureRange => lureRange;
 
         /// <summary>Exit hold-out, flood phase: hits harder, attacks faster, moves faster (on land and in water). Once.</summary>
-        public void Empower(float speedMul, float damageMul, float attackIntervalMul)
+        /// <param name="maxWaterSpeed">When &gt; 0, the water speed after the multiplier is capped here (so a wading player can still outrun them).</param>
+        public void Empower(float speedMul, float damageMul, float attackIntervalMul, float maxWaterSpeed = 0f)
         {
             if (Empowered || state == EnemyState.Dead) return;
             Empowered = true;
             landSpeed *= speedMul; waterSpeed *= speedMul;
+            if (maxWaterSpeed > 0f) waterSpeed = Mathf.Min(waterSpeed, maxWaterSpeed);
             attackDamage *= damageMul; attackInterval *= attackIntervalMul;
             detectionRange = Mathf.Max(detectionRange, 40f); loseRange = Mathf.Max(loseRange, 60f);
             if (agent != null && agent.enabled) { agent.speed = waterZoneCount > 0 ? waterSpeed : landSpeed; agent.acceleration *= speedMul; }

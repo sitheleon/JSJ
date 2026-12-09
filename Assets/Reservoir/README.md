@@ -117,3 +117,20 @@ Water footsteps rebuilt (6 variants): leg push-through swell (moving resonance),
 - 새 런타임: `StoryZone`(사건 자막·힌트), `ZoneEnemyWave`, `FlashlightPickup`(최종 레벨은 손전등을 주워야 [F] 사용, 세이브에 포함), `CorpsePose`.
 - 기존 방·드레싱(하수도 모델, 소품, 표지판 등)은 지우지 않고 비활성화. 적·아이템·밸브·펌프·체크포인트·공포 이벤트는 같은 세이브 ID로 옮김. NavMesh 재생성.
 - 적용 전 씬과 NavMesh를 `Backups/FloorLayout/<시각>`에 복사. 브리지 `revert21`로 되돌리고 `apply21`로 다시 적용, `shots21`(평면도·방별 스크린샷), `play21`(Play 모드 촬영 + 적 NavMesh 점검) → `Screenshots/FloorLayout`.
+
+### 사건노트 바닥 배치 + 사건일지 도식화 (2026-12-09)
+`Reservoir > Feedback > Apply Case Notes (사건노트 수집)` (`CaseNotePass`, 브리지 `casenotes`, 다시 실행해도 같은 자리):
+- 사건노트 4장을 벽 대신 각 사건 구역 근처 **마른 바닥**에 위를 보게 눕힌다. 물(Water_* 상자·WaterZone, 탈출 때만 차오르는 B3 FloodZone 제외)·소품 위·다른 아이템 옆·NavMesh 밖은 피한다.
+  B3 마지막 노트는 원래 벽 자리 앞 복도 바닥, 벽을 비추던 `B3_NoteLight`는 끈다.
+- `CaseNoteBeacon`: 위에서 내려오는 따뜻한 스폿이 천천히 숨 쉬듯 밝아지고, 종이도 같이 은은하게 발광한다. 8 m 안에서 보이면 바디캠 OSD 마커(◇ `사건노트 5m`), 가까이 가면 [E] 프롬프트로 넘어간다.
+- 사건일지 [J]: 위쪽 사건 흐름 타임라인(출 → 1 → 2 → 목 → 3 → 4, 미확인은 ?, 새 기록은 NEW), 선택한 기록의 분류·장소 칩 + 핵심 3–4줄 + 단서 박스, 오른쪽 원본 노트 이미지([Space]/클릭 크게 보기), 아래 확보한 단서 모음.
+  ←/→·A/D·1–6·클릭으로 선택. 열면 아직 안 본 최신 기록으로 간다.
+- 검수: 브리지 `noteplay` → `Logs/ClaudeBridge/play.txt`, `Screenshots/CaseNotesFloor`.
+
+### B3 탈출 난이도 완화 (2026-12-09)
+`ExitTuning` (브리지 `exitdump` 현재 값 출력, `exiteasy` 적용 — 다시 실행해도 값이 쌓이지 않음):
+- 침수 보너스 제거(속도·피해·공격속도 ×1, 추가 체력 0). 대신 `ExitSequence.floodWaterSpeedCap` 3.6 m/s — 물속 괴물이 물에서 달리는 플레이어(7 × 0.6 = 4.2 m/s)보다 느리다. (이전: 5.2 × 1.15 = 6.0 m/s)
+- 물 차오르는 시간 30 → 40 s, 웨이브 간격 3 → 5 s, 앞당김 최대 6 → 3 s, 시야 밖 대기 1.2 → 2 s.
+- 웨이브 0(입구 바로 옆 벽감 2기)이 셔터가 열리는 순간 → 6 s 뒤. 입구에서 바로 둘러싸이던 것이 가장 큰 원인이었다.
+- 마지막 웨이브(2기)와 예비 4기 중 2기 제거 → 탈출 중 괴물 16 → 12. 제한 시간 60 s는 그대로(노트·안내 문구가 "1분").
+- 측정(`AgentScripts/Flood2/runs.sh`, 사격 없이 달리기만): 전 2/3 탈출(남은 체력 30) → 후 5/5 탈출(남은 체력 60).
