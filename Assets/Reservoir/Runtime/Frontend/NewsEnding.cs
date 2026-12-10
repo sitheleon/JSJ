@@ -40,7 +40,7 @@ namespace Reservoir
 
         GameObject root;
         TMP_FontAsset font, bold;
-        AudioSource audioOut;
+        AudioSource audioOut, voice;
         float listenerVolume = -1f;
         bool skip;
 
@@ -65,6 +65,9 @@ namespace Reservoir
             // rendered straight from the camera: no HUD or bodycam OSD in the picture (the news puts its own captions on it)
             Texture frame = NewsFootage.Grab(Camera.main);
             if (frame == null) frame = ScreenCapture.CaptureScreenshotAsTexture();
+            // anchor's read of the bulletin (ElevenLabs, Assets/_Game/Narr/Resources); loaded now so it is ready when the news comes up
+            var narration = Resources.Load<AudioClip>("NewsNarration");
+            if (narration != null && narration.loadState == AudioDataLoadState.Unloaded) narration.LoadAudioData();
             var cuts = new List<Texture> { frame }; foreach (var s in NewsFootage.Shots) cuts.Add(s);
             Texture hookShot = NewsFootage.Best != null ? NewsFootage.Best : frame;
 
@@ -73,6 +76,7 @@ namespace Reservoir
             var canvas = root.GetComponent<Canvas>(); canvas.renderMode = RenderMode.ScreenSpaceOverlay; canvas.sortingOrder = 1000;   // over the bodycam overlay and the HUD
             var scaler = root.GetComponent<CanvasScaler>(); scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize; scaler.referenceResolution = new Vector2(1920, 1080); scaler.matchWidthOrHeight = .5f;
             audioOut = root.AddComponent<AudioSource>(); audioOut.spatialBlend = 0f; audioOut.playOnAwake = false; audioOut.ignoreListenerVolume = true; audioOut.ignoreListenerPause = true;
+            voice = root.AddComponent<AudioSource>(); voice.spatialBlend = 0f; voice.playOnAwake = false; voice.ignoreListenerVolume = true; voice.ignoreListenerPause = true;
             listenerVolume = AudioListener.volume;
             StartCoroutine(SkipWatch());
 
@@ -168,12 +172,20 @@ namespace Reservoir
             yield return Unfold(barRt, .3f);
             yield return SetKicker(kickerRt, kickerText, Kickers[0], true);
 
+            // the anchor reads the bulletin; the headlines and the hook share its length (at least 4.6 s each)
+            float segStart = Time.unscaledTime, segLen = 4.6f + .46f;
+            if (narration != null && !skip)
+            {
+                voice.clip = narration; voice.volume = GameSettings.Master; voice.Play();
+                segLen = Mathf.Max(segLen, (narration.length + .8f) / (Headlines.Length + 1));
+            }
+
             for (int h = 0; h < Headlines.Length && !skip; h++)
             {
                 if (h > 0) StartCoroutine(SetKicker(kickerRt, kickerText, Kickers[h], false));
                 if (h > 0) Cut(video, cuts[h % cuts.Count]);
                 yield return SwapText(headline, Headlines[h]);
-                yield return Wait(4.6f);
+                yield return Wait(segStart + segLen * (h + 1) - Time.unscaledTime);
             }
 
             // the hook
@@ -184,7 +196,8 @@ namespace Reservoir
                 StartCoroutine(SetKicker(kickerRt, kickerText, HookKicker, false));
                 Cut(video, hookShot);
                 yield return SwapText(headline, Hook);
-                for (float t = 0; t < 4.2f && !skip; t += Time.unscaledDeltaTime)
+                float hold = Mathf.Max(4.2f, segStart + segLen * (Headlines.Length + 1) - Time.unscaledTime);
+                for (float t = 0; t < hold && !skip; t += Time.unscaledDeltaTime)
                 {
                     tag.color = (t * 1.6f) % 1f < .55f ? Red : new Color(.42f, .03f, .04f);
                     yield return null;
@@ -202,6 +215,7 @@ namespace Reservoir
                     news.anchoredPosition = new Vector2(Random.Range(-18f, 18f) * k, Random.Range(-6f, 6f) * k);
                     video.color = Color.Lerp(FootageTint, new Color(.9f, .25f, .22f), k);
                     noise.color = new Color(1, 1, 1, Mathf.Lerp(.05f, .9f, k * k) * (Random.value > .2f ? 1f : .2f));
+                    if (voice.isPlaying) voice.volume = GameSettings.Master * (1f - k);   // a last word is cut off by the static
                     yield return null;
                 }
             }

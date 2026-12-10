@@ -13,6 +13,8 @@ ARM maps were converted to URP mask maps (R=metal, G=AO, A=smoothness).
 - rusty_metal_02 — https://polyhaven.com/a/rusty_metal_02
 
 ## Models
+- modular_industrial_pipes_01 — https://polyhaven.com/a/modular_industrial_pipes_01 (added 2026-12-10, main pump)
+- utility_box_02 — https://polyhaven.com/a/utility_box_02 (added 2026-12-10, main pump)
 - barrel_03 — https://polyhaven.com/a/barrel_03
 - can_rusted — https://polyhaven.com/a/can_rusted
 - cardboard_box_01 — https://polyhaven.com/a/cardboard_box_01

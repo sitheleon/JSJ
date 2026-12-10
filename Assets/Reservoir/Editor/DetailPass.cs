@@ -405,6 +405,7 @@ namespace Reservoir.Editor
             var pump = Object.FindObjectsByType<MainPumpController>(FindObjectsInactive.Include).FirstOrDefault();
             if (pump == null) return "no MainPump";
             var t = pump.transform;
+            if (t.Find(PumpRealPass.RootName) != null) return "pump panel: realistic model in place (PumpRealPass), skipped";
             var old = t.Find("DT_PanelDetail"); if (old != null) Object.DestroyImmediate(old.gameObject);
             var cab = t.Find("ControlCabinet"); var green = t.Find("GreenPanel"); var sw = t.Find("PumpSwitch");
             var on = t.Find("Supply_ON"); var off = t.Find("Supply_OFF");

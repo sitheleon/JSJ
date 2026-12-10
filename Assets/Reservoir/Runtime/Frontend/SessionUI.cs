@@ -39,13 +39,13 @@ public sealed class SessionUI:MonoBehaviour {
    case ReservoirGameState.GameOver:gameOver.SetActive(true);fade=StartCoroutine(Fade(deathFade,retry));break;
    case ReservoirGameState.Ending:if(NewsEnding.Enabled)fade=StartCoroutine(NewsThenEnding());else{ending.SetActive(true);fade=StartCoroutine(Fade(endingFade,endingMain));}break;}
  }
- /// <summary>Escape: white-out, bodycam off, the news bulletin (NewsEnding) — then the ending card.</summary>
+ /// <summary>Escape: white-out, bodycam off, the news bulletin (NewsEnding) — then the black epilogue (EndingEpilogue).</summary>
  IEnumerator NewsThenEnding(){
   if(!TryGetComponent(out NewsEnding news))news=gameObject.AddComponent<NewsEnding>();
   TMP_FontAsset font=null;foreach(var t in ending.GetComponentsInChildren<TMP_Text>(true))if(t.name=="EndingText"){font=t.font;break;}
   if(font==null)font=newGame.GetComponentInChildren<TMP_Text>(true).font;
   yield return news.Play(font);
-  ending.SetActive(true);yield return Fade(endingFade,endingMain);
+  ending.SetActive(true);yield return EndingEpilogue.Run(this);
  }
  IEnumerator Fade(CanvasGroup group,UnityEngine.UI.Selectable select){group.alpha=0;group.interactable=false;for(float t=0;t<.8f;t+=Time.unscaledDeltaTime){group.alpha=Mathf.Clamp01(t/.8f);yield return null;}group.alpha=1;group.interactable=true;Select(select);fade=null;}
  public void ShowLoading(){foreach(var panel in new[]{main,pause,settings,gameOver,ending,overwrite})if(panel!=null)panel.SetActive(false);loading.SetActive(true);}

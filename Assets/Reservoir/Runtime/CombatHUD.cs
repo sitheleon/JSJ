@@ -129,7 +129,7 @@ namespace Reservoir
         {
             if (itemMessageText == null) return;
             itemMessageText.text = message ?? "";
-            itemMessageText.color = success ? new Color(.55f, .95f, .72f) : new Color(1f, .7f, .35f);
+            itemMessageText.color = success ? new Color(.93f, .95f, .93f, .95f) : new Color(1f, .72f, .26f, .95f);   // neutral OSD text, amber for "can't"
             itemMessageText.gameObject.SetActive(!string.IsNullOrEmpty(message));
             itemMessageEndsAt = Time.unscaledTime + itemMessageDuration;
         }

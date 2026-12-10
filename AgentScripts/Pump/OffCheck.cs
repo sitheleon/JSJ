@@ -1,0 +1,10 @@
+using System.Linq; using UnityEngine; using Reservoir;
+await System.Threading.Tasks.Task.Yield();
+var p = Object.FindAnyObjectByType<MainPumpController>();
+p.RestoreSavedState(false);
+var on = p.transform.Find("Supply_ON");
+var s = $"after restore: ON active {on.gameObject.activeInHierarchy}; ";
+await System.Threading.Tasks.Task.Yield(); await System.Threading.Tasks.Task.Yield();
+s += $"2 frames later: ON active {on.gameObject.activeInHierarchy}; count MainPump {Object.FindObjectsByType<MainPumpController>(FindObjectsInactive.Include).Length}; ";
+var near = Object.FindObjectsByType<Renderer>().Where(r => r.enabled && Vector3.Distance(r.bounds.center, on.position) < .06f).Select(r => r.name + "@" + r.transform.parent?.name);
+return s + "renderers at ON spot: " + string.Join(",", near);

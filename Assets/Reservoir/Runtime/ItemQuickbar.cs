@@ -20,13 +20,14 @@ namespace Reservoir
         static readonly Key[] PadKeys = { Key.Numpad1, Key.Numpad2, Key.Numpad3 };
         public static int KeyFor(RecoveryItemType type) => System.Array.IndexOf(Order, type) + 1;
 
-        const float SlotW = 212f, SlotH = 44f, Gap = 8f;
-        // bottom left, just above the bodycam VITALS / H2O rows (subtitles own the bottom centre)
-        static readonly Vector2 Origin = new Vector2(54f, 162f);
-        static readonly Color SlotBg = new Color(.03f, .045f, .05f, .62f);
-        static readonly Color SlotFlash = new Color(.2f, .42f, .34f, .85f);
-        static readonly Color Text = new Color(.86f, .92f, .88f);
-        static readonly Color Dim = new Color(.5f, .56f, .55f, .55f);
+        const float SlotSize = 74f, Gap = 8f;
+        // bottom left, above the 체력 / 수분 bars (subtitles own the bottom centre)
+        static readonly Vector2 Origin = new Vector2(54f, 148f);
+        static readonly string[] IconNames = { "water", "bacchus", "chemlight" };
+        static readonly Color SlotBg = new Color(.02f, .03f, .03f, .55f);
+        static readonly Color SlotFlash = new Color(.93f, .95f, .93f, .35f);
+        static readonly Color Text = new Color(.93f, .95f, .93f, .92f);
+        static readonly Color Dim = new Color(.93f, .95f, .93f, .3f);
 
         [SerializeField] private TMP_FontAsset font;
 
@@ -120,10 +121,10 @@ namespace Reservoir
                 int n = inventory.Count(Order[i]);
                 var s = slots[i];
                 s.count.text = "×" + n;
-                var c = n > 0 ? Text : Dim;
-                s.key.color = s.label.color = s.count.color = c;
-                var ic = RecoveryItems.IconColor(Order[i]);
-                s.icon.color = n > 0 ? ic : new Color(ic.r, ic.g, ic.b, .25f);
+                s.key.color = s.count.color = n > 0 ? Text : Dim;
+                s.label.color = n > 0 ? new Color(Text.r, Text.g, Text.b, .7f) : Dim;
+                if (s.icon.sprite != null) s.icon.color = new Color(1f, 1f, 1f, n > 0 ? 1f : .28f);
+                else { var ic = RecoveryItems.IconColor(Order[i]); s.icon.color = n > 0 ? ic : new Color(ic.r, ic.g, ic.b, .25f); }
             }
         }
 
@@ -134,21 +135,30 @@ namespace Reservoir
             var scaler = root.GetComponent<CanvasScaler>(); scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
             scaler.referenceResolution = new Vector2(1920, 1080); scaler.matchWidthOrHeight = .5f;
 
+            // one square per item: a picture of the real thing, its number key and the count
             slots = new Slot[Order.Length];
             for (int i = 0; i < Order.Length; i++)
             {
                 var s = new Slot();
                 s.bg = NewImage("Slot" + (i + 1), root.transform, SlotBg);
                 var r = s.bg.rectTransform; r.anchorMin = r.anchorMax = Vector2.zero; r.pivot = Vector2.zero;
-                r.sizeDelta = new Vector2(SlotW, SlotH); r.anchoredPosition = Origin + new Vector2(i * (SlotW + Gap), 0f);
+                r.sizeDelta = new Vector2(SlotSize, SlotSize); r.anchoredPosition = Origin + new Vector2(i * (SlotSize + Gap), 0f);
+                var edge = NewImage("Edge", s.bg.transform, new Color(.93f, .95f, .93f, .22f));
+                var er = edge.rectTransform; er.anchorMin = new Vector2(0, 1); er.anchorMax = new Vector2(1, 1); er.pivot = new Vector2(.5f, 1); er.sizeDelta = new Vector2(0, 2); er.anchoredPosition = Vector2.zero;
 
-                s.key = NewText("Key", s.bg.transform, "[" + (i + 1) + "]", 20, TextAlignmentOptions.MidlineLeft, new Vector2(10, 0), new Vector2(40, SlotH));
-                s.icon = NewImage("Icon", s.bg.transform, RecoveryItems.IconColor(Order[i]));
-                var ir = s.icon.rectTransform; ir.anchorMin = ir.anchorMax = new Vector2(0f, .5f); ir.pivot = new Vector2(0f, .5f);
-                ir.sizeDelta = new Vector2(10, 30); ir.anchoredPosition = new Vector2(44, 0);
-                s.label = NewText("Name", s.bg.transform, RecoveryItems.DisplayName(Order[i]), 19, TextAlignmentOptions.MidlineLeft, new Vector2(62, 0), new Vector2(SlotW - 46 - 62 - 6, SlotH));
-                s.label.enableAutoSizing = true; s.label.fontSizeMin = 14; s.label.fontSizeMax = 19; // "케미라이트" fits the box
-                s.count = NewText("Count", s.bg.transform, "×0", 21, TextAlignmentOptions.MidlineRight, new Vector2(SlotW - 46, 0), new Vector2(38, SlotH));
+                s.icon = NewImage("Icon", s.bg.transform, Color.white);
+                var sprite = Resources.Load<Sprite>("HudIcons/" + IconNames[i]);
+                var ir = s.icon.rectTransform; ir.anchorMin = ir.anchorMax = ir.pivot = new Vector2(.5f, .5f);
+                if (sprite != null) { s.icon.sprite = sprite; s.icon.preserveAspect = true; ir.sizeDelta = new Vector2(64, 64); ir.anchoredPosition = new Vector2(2, 2); }
+                else { ir.sizeDelta = new Vector2(12, 34); ir.anchoredPosition = Vector2.zero; }
+
+                s.key = NewText("Key", s.bg.transform, (i + 1).ToString(), 16, TextAlignmentOptions.TopLeft, new Vector2(6, 26), new Vector2(20, 20));
+                s.key.fontStyle = FontStyles.Bold;
+                s.count = NewText("Count", s.bg.transform, "×0", 17, TextAlignmentOptions.BottomRight, new Vector2(SlotSize - 46, -24), new Vector2(42, 20));
+                s.count.fontStyle = FontStyles.Bold;
+                // the name sits under the square, small (the picture says most of it)
+                s.label = NewText("Name", s.bg.transform, RecoveryItems.DisplayName(Order[i]), 13, TextAlignmentOptions.Center, new Vector2(-4, -44), new Vector2(SlotSize + 8, 18));
+                s.label.gameObject.SetActive(false);
                 slots[i] = s;
             }
         }

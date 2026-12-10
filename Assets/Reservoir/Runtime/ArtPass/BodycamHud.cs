@@ -65,6 +65,7 @@ namespace Reservoir
 
         void Start()
         {
+            if (GetComponent<HudLayout>() == null) gameObject.AddComponent<HudLayout>();   // calmer layout + key hints
             if (health != null) OnHealth(health.CurrentHealth, health.MaxHealth);
             if (hydration != null) OnWater(hydration.CurrentHydration, hydration.MaximumHydration);
             OnAmmo();

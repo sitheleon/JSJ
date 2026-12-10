@@ -61,6 +61,8 @@ namespace Reservoir
         public static IncidentLog Current { get; private set; }
         public bool IsOpen => root != null && root.activeSelf;
         public int UnlockedCount { get; private set; }
+        /// <summary>Records unlocked but not opened yet (HUD badge next to [J]).</summary>
+        public int UnreadCount { get { int n = 0; foreach (var i in unlocked) if (!seen.Contains(i)) n++; return n; } }
         public int Selected => selected;
 
         readonly HashSet<int> unlocked = new HashSet<int>(), seen = new HashSet<int>();

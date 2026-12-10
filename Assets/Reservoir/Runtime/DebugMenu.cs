@@ -20,7 +20,7 @@ namespace Reservoir
 
         // toggles (persist across scene loads)
         public bool god, infiniteAmmo, noThirst, freezeEnemies, overlay, fastMove;
-        public bool quickExit = true;
+        public bool quickExit;   // off: the escape keeps its real 60 s even when the stage is skipped from this menu
 
         enum Tab { Player, Mission, Teleport, Enemies, World }
         Tab tab;
